@@ -17,6 +17,7 @@
 		3E46E73F2822DD2400AFE6CA /* TimePickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E46E73E2822D5F000AFE6CA /* TimePickerViewController.swift */; };
 		3E46E7412822E31D00AFE6CA /* CustomButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E46E7402822E31D00AFE6CA /* CustomButton.swift */; };
 		3E46E7432822E83F00AFE6CA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E46E7422822E83F00AFE6CA /* AppDelegate.swift */; };
+		3E5CE0022EF0A00000AFE6CA /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5CE0012EF0A00000AFE6CA /* SceneDelegate.swift */; };
 		3E59EAAD160705CD00FE0BC3 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E59EAAC160705CD00FE0BC3 /* AVFoundation.framework */; };
 		3E5A8ED30EAF5B3200118C3C /* TimePickerViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 3E55F4030E7BAD58008D9D4B /* TimePickerViewController.xib */; };
 		3E7763BD1D720C0F006FD94B /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3E7763BC1D720C0F006FD94B /* Images.xcassets */; };
@@ -45,6 +46,7 @@
 		3E46E73E2822D5F000AFE6CA /* TimePickerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimePickerViewController.swift; sourceTree = "<group>"; };
 		3E46E7402822E31D00AFE6CA /* CustomButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CustomButton.swift; sourceTree = "<group>"; };
 		3E46E7422822E83F00AFE6CA /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		3E5CE0012EF0A00000AFE6CA /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		3E55F4030E7BAD58008D9D4B /* TimePickerViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TimePickerViewController.xib; sourceTree = "<group>"; };
 		3E59EAAC160705CD00FE0BC3 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		3E7763BC1D720C0F006FD94B /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = PresentationTimer/Images.xcassets; sourceTree = SOURCE_ROOT; };
@@ -89,6 +91,7 @@
 				3E46E73E2822D5F000AFE6CA /* TimePickerViewController.swift */,
 				3E9E884128229D7D0091ADB8 /* InfoVC.swift */,
 				3E46E7422822E83F00AFE6CA /* AppDelegate.swift */,
+				3E5CE0012EF0A00000AFE6CA /* SceneDelegate.swift */,
 			);
 			path = Classes;
 			sourceTree = "<group>";
@@ -272,6 +275,7 @@
 				3E46E73F2822DD2400AFE6CA /* TimePickerViewController.swift in Sources */,
 				3E46E7412822E31D00AFE6CA /* CustomButton.swift in Sources */,
 				3E46E7432822E83F00AFE6CA /* AppDelegate.swift in Sources */,
+				3E5CE0022EF0A00000AFE6CA /* SceneDelegate.swift in Sources */,
 				3E9E88442822AD670091ADB8 /* TimerModel.swift in Sources */,
 				3E9E884228229D7D0091ADB8 /* InfoVC.swift in Sources */,
 			);
@@ -391,7 +395,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = PresentationTimer;
 				SDKROOT = iphoneos;
@@ -431,7 +435,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_NAME = PresentationTimer;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
