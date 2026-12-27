@@ -36,32 +36,10 @@ import Firebase
 
 @UIApplicationMain
 class AppDelegate : UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-    var viewController: PresentationTimerViewController?
-
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Firebase
         FirebaseApp.configure()
 
-        window = UIWindow(frame: UIScreen.main.bounds)
-
-        let nibName = "PresentationTimerViewController";
-        viewController = PresentationTimerViewController(nibName: nibName, bundle: nil)
-
-        window?.rootViewController = viewController
-        window?.makeKeyAndVisible()
-
         return true
-    }
-
-    func applicationWillTerminate(_ application: UIApplication) {
-    }
-
-    func applicationDidEnterBackground(_ application: UIApplication) {
-        viewController?.appSuspended()
-    }
-
-    func applicationWillEnterForeground(_ application: UIApplication) {
-        viewController?.appResumed()
     }
 }
