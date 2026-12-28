@@ -94,6 +94,22 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    /// 端に時計やボタンが縦に並ぶ画面 (iPhone Duo の外側など) で、時刻の選択がそれらに重ならないこと
+    func testPickerStaysInsideTheSafeArea() throws {
+        let vc = TimePickerViewController()
+        vc.seconds = 1 * 3600 + 20 * 60 + 30
+        vc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84)
+        try show(vc, 466, 600, .compact, .regular)
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+
+        let picker = try XCTUnwrap(vc.mPickerView), button = try XCTUnwrap(vc.mCdtButton)
+        XCTAssertEqual(picker.frame.minX, 0)
+        XCTAssertEqual(picker.frame.maxX, 466 - 84)
+        XCTAssertLessThanOrEqual(button.frame.maxX, 466 - 84)
+        try checkUnits(vc, "safe area")
+        attach(vc.view, "picker-safe-area")
+    }
+
     /// ベルの時刻に 0 秒を設定できないこと
     func testPickerDoesNotAllowZero() throws {
         final class Delegate: TimePickerViewDelegate {

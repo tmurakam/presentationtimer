@@ -127,7 +127,7 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
             picker.bringSubviewToFront(label)
         }
 
-        // 数字の幅は画面の幅から決めているので、幅が変わったら作り直す (選択中の値は変わらない)
+        // 数字の幅はピッカーの幅から決めているので、幅が変わったら作り直す (選択中の値は変わらない)
         if (size.width != lastPickerWidth) {
             lastPickerWidth = size.width
             picker.reloadAllComponents()
@@ -169,7 +169,7 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
     }
 
     func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView {
-        let columnView = UILabel(frame: CGRect(x: 35, y: 0, width: self.view.frame.size.width / 3 - 35, height: 30))
+        let columnView = UILabel(frame: CGRect(x: 35, y: 0, width: pickerView.bounds.size.width / 3 - 35, height: 30))
         columnView.text = "\(row)"
         columnView.textColor = .white
         columnView.textAlignment = .left
