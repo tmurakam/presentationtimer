@@ -71,4 +71,46 @@ final class LayoutTests: XCTestCase {
             XCTAssertLessThanOrEqual(button.frame.maxY, root.bounds.maxY, "\(width)x\(height)")
         }
     }
+
+    /// 時刻設定を開いたまま幅を変えても、単位が対応する数字の右に並ぶこと
+    func testPickerUnitsFollowTheDigitsAfterResize() throws {
+        for (from, to) in [(580, 380), (380, 580), (820, 320), (402, 874)] as [(CGFloat, CGFloat)] {
+            let vc = TimePickerViewController()
+            vc.seconds = 1 * 3600 + 20 * 60 + 30
+            try show(vc, from, 600, .compact, .regular)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            try checkUnits(vc, "\(from)")
+
+            vc.view.frame.size.width = to
+            vc.view.layoutIfNeeded()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            try checkUnits(vc, "\(from) -> \(to)")
+
+            let shot = XCTAttachment(image: UIGraphicsImageRenderer(bounds: vc.view.bounds).image { _ in
+                vc.view.drawHierarchy(in: vc.view.bounds, afterScreenUpdates: true)
+            })
+            shot.name = "picker-\(Int(from))-\(Int(to))"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+    }
+
+    private func checkUnits(_ vc: TimePickerViewController, _ message: String) throws {
+        let picker = try XCTUnwrap(vc.mPickerView)
+        XCTAssertEqual((0..<3).map { picker.selectedRow(inComponent: $0) }, [1, 20, 30], message)
+
+        for (i, title) in ["hour", "min", "sec"].enumerated() {
+            let units = picker.subviews.compactMap { $0 as? UILabel }.filter { $0.text == title }
+            XCTAssertEqual(units.count, 1, message)
+            let unit = try XCTUnwrap(units.first)
+            let row = picker.selectedRow(inComponent: i)
+            let digit = try XCTUnwrap(picker.view(forRow: row, forComponent: i) as? UILabel)
+            let digitFrame = digit.convert(digit.bounds, to: picker)
+
+            let gap = unit.frame.minX - (digitFrame.minX + digit.intrinsicContentSize.width)
+            XCTAssertGreaterThanOrEqual(gap, 0, "\(message) \(title)")
+            XCTAssertLessThan(gap, 40, "\(message) \(title)")
+            XCTAssertLessThanOrEqual(unit.frame.minX + unit.intrinsicContentSize.width, picker.bounds.maxX, "\(message) \(title)")
+        }
+    }
 }
