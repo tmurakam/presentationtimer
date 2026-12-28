@@ -87,7 +87,9 @@ class TimerModel: NSObject {
     var delegate: TimerModelDelegate?
 
     /** 現在のタイマ時間(経過秒) */
-    var currentTime: Int = 0
+    var currentTime: Int {
+        Int(elapsedTime)
+    }
 
     /** プレゼン終了時刻タイマのインデックス(1 origin) */
     var countDownTarget: Int = 0
@@ -103,24 +105,56 @@ class TimerModel: NSObject {
     private var mIsInBackground = false
 
     /** ベル情報 */
-    private var mTimerInfo = [TimerInfo?](repeating: nil, count: NUM_BELLS)
+    private let mTimerInfo: [TimerInfo]
 
-    /** interval timer */
+    /** 表示更新・ベル判定用のタイマ。経過時間の計測には使わない */
     private var mTimer: Timer? = nil
 
-    /** suspend に入った時刻 */
-    private var mSuspendedTime: Date? = nil
+    /** 現在時刻(秒)を返す。起点は任意 */
+    private let mClock: () -> TimeInterval
+
+    /** 計測開始時刻。停止中は nil */
+    private var mStartTime: TimeInterval? = nil
+
+    /** 前回停止するまでの累積経過時間 */
+    private var mAccumulatedTime: TimeInterval = 0
+
+    /** ベルの判定が済んでいる時間(経過秒) */
+    private var mLastCheckedTime: Int = 0
 
     /** 最後に鳴らしたベルのインデックス */
-    private var mLastPlayBell: Int = 0
+    private var mLastPlayBell: Int = -1
 
-    override init() {
+    private let mDefaults: UserDefaults
+
+    /** 経過時間 */
+    private var elapsedTime: TimeInterval {
+        guard let start = mStartTime else { return mAccumulatedTime }
+        return mAccumulatedTime + (mClock() - start)
+    }
+
+    /**
+     時計合わせの影響を受けず、スリープ中も進む時計
+     */
+    static func monotonicTime() -> TimeInterval {
+        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / TimeInterval(NSEC_PER_SEC)
+    }
+
+    /**
+     - Parameter clock: 現在時刻を返す関数 (テスト用)
+     - Parameter timerInfo: ベル情報 (テスト用)
+     - Parameter defaults: 設定の保存先 (テスト用)
+     */
+    init(clock: @escaping () -> TimeInterval = TimerModel.monotonicTime,
+         timerInfo: [TimerInfo] = (0..<NUM_BELLS).map { _ in TimerInfo() },
+         defaults: UserDefaults = .standard) {
+        mClock = clock
+        mTimerInfo = timerInfo
+        mDefaults = defaults
         super.init()
 
-        let defaults = UserDefaults.standard
-
         for i in 0..<NUM_BELLS {
-            let ti = TimerInfo()
+            let ti = mTimerInfo[i]
 
             var bellTime = defaults.integer(forKey: "bell\(i + 1)Time")
             if (bellTime == 0) {
@@ -139,16 +173,12 @@ class TimerModel: NSObject {
 
             let avp = loadWav(name: "\(i + 1)bell")
             ti.soundBell = avp
-
-            mTimerInfo[i] = ti
         }
 
         countDownTarget = defaults.integer(forKey: "countDownTarget")
         if (countDownTarget == 0) {
             countDownTarget = 2
         }
-
-        mLastPlayBell = -1
     }
 
     /** バックグランドで音がなるようにする */
@@ -168,9 +198,9 @@ class TimerModel: NSObject {
      Save default values
      */
     func saveDefaults() {
-        let defaults = UserDefaults.standard
+        let defaults = mDefaults
         for i in 0..<NUM_BELLS {
-            defaults.set(mTimerInfo[i]!.bellTime, forKey: "bell\(i + 1)Time")
+            defaults.set(mTimerInfo[i].bellTime, forKey: "bell\(i + 1)Time")
         }
         defaults.set(countDownTarget, forKey: "countDownTarget")
         defaults.synchronize()
@@ -182,11 +212,11 @@ class TimerModel: NSObject {
      - Returns:
      */
     func bellTime(_ index: Int) -> Int {
-        mTimerInfo[index]!.bellTime
+        mTimerInfo[index].bellTime
     }
 
     func setBellTime(_ time: Int, index: Int) {
-        mTimerInfo[index]!.bellTime = time
+        mTimerInfo[index].bellTime = time
     }
 
     /**
@@ -221,7 +251,15 @@ class TimerModel: NSObject {
             return // do nothing
         }
 
-        mTimer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(timerHandler), userInfo: nil, repeats: true)
+        mStartTime = mClock()
+
+        // 秒の変わり目からの遅れを抑えるため、1秒より短い間隔で確認する。
+        // ピッカーの操作中なども動くように common モードで登録する。
+        let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
+            self?.tick()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        mTimer = timer
 
         // Disable auto lock when timer is running
         UIApplication.shared.isIdleTimerDisabled = true
@@ -240,6 +278,8 @@ class TimerModel: NSObject {
         // stop timer
         mTimer?.invalidate()
         mTimer = nil
+        mAccumulatedTime = elapsedTime
+        mStartTime = nil
 
         // Enable auto lock
         UIApplication.shared.isIdleTimerDisabled = false
@@ -251,7 +291,11 @@ class TimerModel: NSObject {
      Reset timer
      */
     func resetTimer() {
-        currentTime = 0
+        mAccumulatedTime = 0
+        if (mStartTime != nil) {
+            mStartTime = mClock()
+        }
+        mLastCheckedTime = 0
     }
 
     /**
@@ -262,33 +306,34 @@ class TimerModel: NSObject {
     }
 
     /**
-     Timer handler: called for each 1 second.
-     - Parameter theTimer:
+     経過時間を確認し、秒が進んでいればベルを鳴らして表示を更新する
      */
-    @objc func timerHandler(theTimer: Timer) {
-        // バックグランド中はタイマイベントを無視する
-        // TBD: 本来は止めたほうがよい。。。
-        if (mIsInBackground) {
+    func tick() {
+        // バックグランド中のベルは appSuspended で予約済み
+        if (mTimer == nil || mIsInBackground) {
             return
         }
 
-        currentTime += 1
-        //NSLog("time: \(currentTime)")
-
-        for i in 0..<NUM_BELLS {
-            if (currentTime == mTimerInfo[i]!.bellTime) {
-                playBell(i)
-            }
+        let now = currentTime
+        if (now == mLastCheckedTime) {
+            return
         }
+
+        // 前回の確認以降に時刻を過ぎたベルを鳴らす。複数あれば最も遅いものだけ
+        let passed = (0..<NUM_BELLS).filter { mLastCheckedTime < bellTime($0) && bellTime($0) <= now }
+        if let index = passed.max(by: { bellTime($0) < bellTime($1) }) {
+            playBell(index)
+        }
+        mLastCheckedTime = now
 
         delegate?.timerUpdated()
     }
 
     private func playBell(_ index: Int) {
         if (mLastPlayBell >= 0) {
-            mTimerInfo[mLastPlayBell]!.stopBell()
+            mTimerInfo[mLastPlayBell].stopBell()
         }
-        mTimerInfo[index]!.playBell()
+        mTimerInfo[index].playBell()
         mLastPlayBell = index
     }
 
@@ -310,48 +355,41 @@ class TimerModel: NSObject {
     }
 
     func appSuspended() {
+        // 未処理のベルがあれば先に鳴らす
+        tick()
+
         mIsInBackground = true
         if (mTimer == nil) {
             return // do nothing
         }
 
-        // timer working. remember current time
-        mSuspendedTime = Date()
-
         // バックグランドで再生を行わせる
-        for i in 0..<NUM_BELLS {
-            let ti = mTimerInfo[i]!
-            let delay = ti.bellTime - currentTime
+        let elapsed = elapsedTime
+        for ti in mTimerInfo {
+            let delay = TimeInterval(ti.bellTime) - elapsed
             if (delay > 0) {
-                NSLog("suspend: set timer \(i + 1) at delay \(delay)")
-                ti.playBell(delay: Double(delay))
+                ti.playBell(delay: delay)
             }
         }
     }
 
     func appResumed() {
+        if (!mIsInBackground) {
+            return // 初回起動時
+        }
         mIsInBackground = false
 
         if (mTimer == nil) {
             return // do nothing
         }
 
-        if (mSuspendedTime == nil) {
-            return
+        // まだ鳴っていないベルの予約を取り消す。鳴っている途中のベルは止めない
+        let now = currentTime
+        for ti in mTimerInfo where ti.bellTime > now {
+            ti.stopBell()
         }
 
-        let now = Date()
-
-        // modify current time
-        let interval = now.timeIntervalSince(mSuspendedTime!)
-        NSLog("resumed : suspended \(mSuspendedTime!), now \(now), interval \(interval)")
-
-        currentTime += Int(interval)
-        mSuspendedTime = nil
-
-        // stop all bells
-        for i in 0..<NUM_BELLS {
-            mTimerInfo[i]!.stopBell()
-        }
+        // バックグランド中に過ぎたベルは予約再生で鳴っているので、鳴らし直さない
+        mLastCheckedTime = now
     }
 }

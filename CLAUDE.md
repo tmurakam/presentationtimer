@@ -12,7 +12,7 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
   -configuration Debug -destination 'platform=iOS Simulator,name=<シミュレータ名>' build
 ```
 
-- テストターゲットはない。変更後はビルドし、シミュレータか実機で動作確認する。
+- テストは `PresentationTimerTests` ターゲット (`Tests/`)。上のコマンドの `build` を `test` に変えて実行する。対象は `TimerModel` だけなので、画面や音はシミュレータか実機で確認する。
 - `Package.resolved` を Git で管理している。依存を更新したら一緒にコミットする。
 - Swift ファイルを追加したら `project.pbxproj` への登録も必要 (フォルダ自動同期ではない)。
 
@@ -31,7 +31,8 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
 ## 注意点
 
 - UIScene ライフサイクルは必須 (iOS 27 SDK でビルドすると、未対応アプリは起動時に落ちる)。ライフサイクル処理は `AppDelegate` ではなく `SceneDelegate` に書く。
-- バックグラウンド中は `TimerModel` の毎秒処理を無視する。移行時に残りのベルを `AVAudioPlayer.play(atTime:)` で予約し、復帰時に経過時間を補正して予約を止める。ここを変えたら、バックグラウンド中のベル、復帰後の経過時間、ベルの二重鳴りを確認する。
+- 経過時間は `TimerModel` が開始時刻との差で計算する (時計合わせの影響を受けず、スリープ中も進む `CLOCK_MONOTONIC` を使用)。`Timer` は表示更新とベル判定のきっかけにすぎないので、回数を数えて時間を計らない。
+- バックグラウンド中は `TimerModel` の定期処理を無視する。移行時に残りのベルを `AVAudioPlayer.play(atTime:)` で予約し、復帰時にまだ鳴っていない予約を取り消す。ここを変えたら、バックグラウンド中のベル、復帰後の経過時間、ベルの二重鳴りを確認する。
 - 画面の文字列を追加・変更したら、`Base.lproj` と `ja.lproj` の両方を更新する。
 
 ### ベルの動作確認
