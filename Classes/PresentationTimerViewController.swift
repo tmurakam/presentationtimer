@@ -241,6 +241,31 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         }
 
         timeLabel?.textColor = col
+
+        updateBellListVisibility()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateBellListVisibility()
+    }
+
+    /**
+     ウィンドウが低く、ベル一覧が時刻の数字に重なる場合はベル一覧を隠す
+     */
+    private func updateBellListVisibility() {
+        guard let label = timeLabel, let font = label.font, let text = label.text,
+              let bellList = bell1Button?.superview else { return }
+
+        // 数字は幅に合わせて縮小され、ラベルの中央に表示される
+        let textWidth = (text as NSString).size(withAttributes: [.font: font]).width
+        guard textWidth > 0 else { return }
+        let scale = min(1, label.bounds.width / textWidth)
+        let labelFrame = label.convert(label.bounds, to: view)
+        let digitsBottom = labelFrame.midY + font.capHeight * scale / 2
+
+        let margin: CGFloat = 8
+        bellList.isHidden = bellList.convert(bellList.bounds, to: view).minY < digitsBottom + margin
     }
 
     @IBAction func showHelp(_ sender: Any) {
