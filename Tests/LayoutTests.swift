@@ -281,3 +281,104 @@ final class LayoutTests: XCTestCase {
         add(shot)
     }
 }
+
+/// 時刻の表示と、時刻設定画面の操作の確認
+final class ScreenTests: XCTestCase {
+    private let suiteName = "ScreenTests"
+    private var defaults: UserDefaults!
+    private var now: TimeInterval = 0
+    private var vc: PresentationTimerViewController!
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: suiteName)
+        defaults.removePersistentDomain(forName: suiteName)
+        now = 0
+        vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
+        vc.mTimer = TimerModel(clock: { [unowned self] in self.now }, defaults: defaults)
+        for (i, time) in [10, 20, 30].enumerated() {
+            vc.mTimer.setBellTime(time, index: i)
+        }
+        vc.mTimer.saveDefaults()
+        vc.loadViewIfNeeded()
+    }
+
+    override func tearDown() {
+        vc.mTimer.stopTimer()
+        vc = nil
+        defaults.removePersistentDomain(forName: suiteName)
+        super.tearDown()
+    }
+
+    /// 経過時間を進めて、表示されている文字を返す
+    private func text(at seconds: TimeInterval) -> String? {
+        now = seconds
+        vc.updateTimeLabel()
+        return vc.timeLabel?.text
+    }
+
+    func testCountdown() {
+        vc.mTimer.startTimer()
+        XCTAssertEqual(text(at: 5), "00:05")
+
+        // 終了時間 (初期値は 2 つ目のベル) までの残り。過ぎた後は、過ぎた時間
+        vc.invertCountDown()
+        XCTAssertEqual(text(at: 5), "00:15")
+        XCTAssertEqual(text(at: 20), "00:00")
+        XCTAssertEqual(text(at: 23), "00:03")
+
+        vc.mTimer.countDownTarget = 3
+        XCTAssertEqual(text(at: 23), "00:07")
+
+        vc.invertCountDown()
+        XCTAssertEqual(text(at: 23), "00:23")
+    }
+
+    /// ベルの時刻ちょうどから、数字がそのベルの色になること。残り時間の表示でも同じ
+    func testDigitsChangeColorAtEachBell() {
+        vc.mTimer.startTimer()
+        for countdown in [false, true] {
+            vc.mIsCountDown = countdown
+            for (time, color) in [(0, vc.mColor0), (9, vc.mColor0), (10, vc.mColor1), (19, vc.mColor1),
+                                  (20, vc.mColor2), (29, vc.mColor2), (30, vc.mColor3), (99, vc.mColor3)] {
+                _ = text(at: TimeInterval(time))
+                XCTAssertEqual(vc.timeLabel?.textColor, color, "\(time) \(countdown)")
+            }
+        }
+        // ベルの一覧も同じ色
+        XCTAssertEqual([vc.bell1Button, vc.bell2Button, vc.bell3Button].map { $0?.titleColor(for: .normal) },
+                [vc.mColor1, vc.mColor2, vc.mColor3])
+    }
+
+    /// 1 つ目のベルの時刻設定を開き、1:02:03 と「終了時間として使用」を選んだ状態にする
+    private func editFirstBell() throws -> TimePickerViewController {
+        vc.mEditingItem = 1
+        let picker = TimePickerViewController()
+        picker.delegate = vc
+        picker.seconds = vc.mTimer.bellTime(0)
+        picker.loadViewIfNeeded()
+        for (component, row) in [1, 2, 3].enumerated() {
+            try XCTUnwrap(picker.mPickerView).selectRow(row, inComponent: component, animated: false)
+        }
+        picker.onSetCountdownTarget(self)
+        return picker
+    }
+
+    private func checkSettings(_ times: [Int], _ target: Int, line: UInt = #line) {
+        for model in [vc.mTimer, TimerModel(defaults: defaults)] { // 今の値と、保存された値
+            XCTAssertEqual((0..<NUM_BELLS).map { model.bellTime($0) }, times, line: line)
+            XCTAssertEqual(model.countDownTarget, target, line: line)
+        }
+    }
+
+    func testDoneSavesSettings() throws {
+        try editFirstBell().onDone()
+        checkSettings([3723, 20, 30], 1)
+        XCTAssertEqual(vc.bell1Button?.title(for: .normal), "1:02:03")
+    }
+
+    func testCancelKeepsSettings() throws {
+        try editFirstBell().onCancel()
+        checkSettings([10, 20, 30], 2)
+    }
+}
