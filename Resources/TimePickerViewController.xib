@@ -4,6 +4,7 @@
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17126"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -45,12 +46,13 @@
                     </connections>
                 </pickerView>
             </subviews>
+            <viewLayoutGuide key="safeArea" id="Tp4-Sa-9Qk"/>
             <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
             <constraints>
-                <constraint firstItem="21" firstAttribute="centerX" secondItem="1" secondAttribute="centerX" id="1Ha-aA-u6E"/>
+                <constraint firstItem="21" firstAttribute="centerX" secondItem="Tp4-Sa-9Qk" secondAttribute="centerX" id="1Ha-aA-u6E"/>
                 <constraint firstItem="21" firstAttribute="top" secondItem="JNr-SZ-zJB" secondAttribute="bottom" constant="24" id="1Ip-m5-XFS"/>
-                <constraint firstAttribute="trailing" secondItem="JNr-SZ-zJB" secondAttribute="trailing" id="71e-nD-Nwz"/>
-                <constraint firstItem="JNr-SZ-zJB" firstAttribute="leading" secondItem="1" secondAttribute="leading" id="Qnm-ZL-8L6"/>
+                <constraint firstItem="Tp4-Sa-9Qk" firstAttribute="trailing" secondItem="JNr-SZ-zJB" secondAttribute="trailing" id="71e-nD-Nwz"/>
+                <constraint firstItem="JNr-SZ-zJB" firstAttribute="leading" secondItem="Tp4-Sa-9Qk" secondAttribute="leading" id="Qnm-ZL-8L6"/>
                 <constraint firstItem="JNr-SZ-zJB" firstAttribute="top" secondItem="1" secondAttribute="top" constant="82" id="mR7-37-UlH"/>
             </constraints>
             <nil key="simulatedStatusBarMetrics"/>
