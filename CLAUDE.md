@@ -13,7 +13,7 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
 ```
 
 - テストターゲットはない。変更後はビルドし、シミュレータか実機で動作確認する。
-- `Package.resolved` は `.gitignore` の対象なので、Firebase の解決バージョンは環境ごとに変わりうる。
+- `Package.resolved` を Git で管理している。依存を更新したら一緒にコミットする。
 - Swift ファイルを追加したら `project.pbxproj` への登録も必要 (フォルダ自動同期ではない)。
 
 ## 構成
