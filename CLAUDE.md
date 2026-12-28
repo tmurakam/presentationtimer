@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+プレゼンタイマ for iOS。UIKit + XIB の小さな Swift アプリ (iPhone / iPad、日本語・英語)。
+Android 版は別リポジトリ (presentationtimer-android)。
+
+## ビルド
+
+Xcode プロジェクトを直接使う。依存は Swift Package Manager の Firebase (Analytics, Crashlytics) のみ。
+
+```sh
+xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
+  -configuration Debug -destination 'platform=iOS Simulator,name=<シミュレータ名>' build
+```
+
+- テストターゲットはない。変更後はビルドし、シミュレータか実機で動作確認する。
+- `Package.resolved` は `.gitignore` の対象なので、Firebase の解決バージョンは環境ごとに変わりうる。
+- Swift ファイルを追加したら `project.pbxproj` への登録も必要 (フォルダ自動同期ではない)。
+
+## 構成
+
+- `Classes/AppDelegate.swift`: Firebase の初期化のみ。
+- `Classes/SceneDelegate.swift`: ウィンドウ生成と、バックグラウンド移行・復帰の通知。
+- `Classes/PresentationTimerViewController.swift`: メイン画面。
+- `Classes/TimerModel.swift`: タイマーとベルのロジック、設定の保存 (UserDefaults)。
+- `Classes/TimePickerViewController.swift`: ベル時刻の設定画面。
+- `Classes/InfoVC.swift`: 情報画面。
+- `Resources/`: XIB、ローカライズ文字列 (`Base.lproj` が英語、`ja.lproj` が日本語)、ベル音。
+
+`main.m` は Objective-C 時代の残りで、ビルド対象外。`work/` はアイコンやスクリーンショットの素材置き場。
+
+## 注意点
+
+- UIScene ライフサイクルは必須 (iOS 27 SDK でビルドすると、未対応アプリは起動時に落ちる)。ライフサイクル処理は `AppDelegate` ではなく `SceneDelegate` に書く。
+- バックグラウンド中は `TimerModel` の毎秒処理を無視する。移行時に残りのベルを `AVAudioPlayer.play(atTime:)` で予約し、復帰時に経過時間を補正して予約を止める。ここを変えたら、バックグラウンド中のベル、復帰後の経過時間、ベルの二重鳴りを確認する。
+- 画面の文字列を追加・変更したら、`Base.lproj` と `ja.lproj` の両方を更新する。
+
+### ベルの動作確認
+
+起動引数でベル時刻 (秒) を短くできる。
+
+```sh
+xcrun simctl launch <device> org.tmurakam.presentationTimer -bell1Time 30 -bell2Time 60 -bell3Time 90
+# 実機では、引数が devicectl に解釈されないよう -- で区切る
+xcrun devicectl device process launch --device <device> -- org.tmurakam.presentationTimer -bell1Time 30 -bell2Time 60 -bell3Time 90
+```
+
+## Git とリリース
+
+- メイン開発ブランチは `develop`。直接コミットせず、`develop` から `feature/<内容>` ブランチを作って作業する。
+- PR は `develop` に対して発行する (`master` 宛てにしない。GitHub や `gh` の既定に頼らず `--base develop` を指定する)。
+- コミットメッセージは英語で、`feat:` `chore:` `refactor:` `docs:` `update:` などの接頭辞を付ける。
+- バージョンを上げるときは、`project.pbxproj` の `MARKETING_VERSION` (例: 4.5.0) と `CURRENT_PROJECT_VERSION` (例: 4.5.0.0) を Debug / Release とも更新し、`ChangeLog.md` の先頭に日本語でエントリを追加する。
+- リリースタグは `v4.5.0` の形式。
