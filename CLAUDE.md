@@ -46,8 +46,10 @@ xcrun devicectl device process launch --device <device> -- org.tmurakam.presenta
 
 ## Git とリリース
 
-- メイン開発ブランチは `develop`。直接コミットせず、`develop` から `feature/<内容>` ブランチを作って作業する。
-- PR は `develop` に対して発行する (`master` 宛てにしない。GitHub や `gh` の既定に頼らず `--base develop` を指定する)。
+- Git flow に従う。メイン開発ブランチは `develop`、`master` は正式リリース用。
+- 機能追加や修正は `develop` に直接コミットせず、`develop` から `feature/<内容>` ブランチを作って作業する。
+- PR は `develop` に対して発行する (`gh pr create --base develop` と明示する)。
+- `master` へのマージは正式リリースのときだけ行う。
 - コミットメッセージは英語で、`feat:` `chore:` `refactor:` `docs:` `update:` などの接頭辞を付ける。
 - バージョンを上げるときは、`project.pbxproj` の `MARKETING_VERSION` (例: 4.5.0) と `CURRENT_PROJECT_VERSION` (例: 4.5.0.0) を Debug / Release とも更新し、`ChangeLog.md` の先頭に日本語でエントリを追加する。
-- リリースタグは `v4.5.0` の形式。
+- リリースタグは `v4.5.0` の形式で、正式リリース時に `master` に付ける。
