@@ -84,11 +84,14 @@
                 <constraint firstItem="8" firstAttribute="top" secondItem="7" secondAttribute="bottom" constant="33" id="2xh-39-0Wd">
                     <variation key="heightClass=compact" constant="8"/>
                 </constraint>
-                <constraint firstItem="3" firstAttribute="top" secondItem="1" secondAttribute="top" constant="120" id="KBf-Hx-ojR">
+                <constraint firstItem="3" firstAttribute="top" secondItem="1" secondAttribute="top" priority="700" constant="120" id="KBf-Hx-ojR">
                     <variation key="heightClass=compact" constant="48"/>
                     <variation key="heightClass=regular-widthClass=regular" constant="240"/>
                 </constraint>
-                <constraint firstItem="JiM-j2-Wdc" firstAttribute="bottom" secondItem="9" secondAttribute="bottom" constant="48" id="LPJ-Gt-kg6"/>
+                <constraint firstItem="JiM-j2-Wdc" firstAttribute="bottom" secondItem="9" secondAttribute="bottom" priority="750" constant="48" id="LPJ-Gt-kg6"/>
+                <constraint firstItem="JiM-j2-Wdc" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="9" secondAttribute="bottom" priority="900" constant="8" id="Sw1-Bt-Btm"/>
+                <constraint firstItem="9" firstAttribute="top" relation="greaterThanOrEqual" secondItem="8" secondAttribute="bottom" constant="16" id="Sw2-Bt-Top"/>
+                <constraint firstItem="3" firstAttribute="top" relation="greaterThanOrEqual" secondItem="JiM-j2-Wdc" secondAttribute="top" id="Sw3-Im-Top"/>
                 <constraint firstAttribute="trailing" secondItem="4" secondAttribute="trailing" id="PFV-b2-cDq"/>
                 <constraint firstItem="4" firstAttribute="top" secondItem="3" secondAttribute="bottom" constant="24" id="X5v-Ea-ecP">
                     <variation key="heightClass=compact" constant="8"/>

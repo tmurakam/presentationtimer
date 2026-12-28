@@ -12,7 +12,7 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
   -configuration Debug -destination 'platform=iOS Simulator,name=<シミュレータ名>' build
 ```
 
-- テストは `PresentationTimerTests` ターゲット (`Tests/`)。上のコマンドの `build` を `test` に変えて実行する。対象は `TimerModel` だけなので、画面や音はシミュレータか実機で確認する。
+- テストは `PresentationTimerTests` ターゲット (`Tests/`)。上のコマンドの `build` を `test` に変えて実行する。対象は `TimerModel` とウィンドウサイズ別のレイアウトなので、音や操作はシミュレータか実機で確認する。
 - `Package.resolved` を Git で管理している。依存を更新したら一緒にコミットする。
 - Swift ファイルを追加したら `project.pbxproj` への登録も必要 (フォルダ自動同期ではない)。
 
