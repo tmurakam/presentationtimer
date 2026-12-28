@@ -32,6 +32,7 @@
 		3EA980A01157451300526A21 /* 2bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3EA9809B1157451300526A21 /* 2bell.wav */; };
 		3EA980A11157451300526A21 /* 3bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3EA9809C1157451300526A21 /* 3bell.wav */; };
 		3ED31ABA121FE1F60012B9A0 /* InfoView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 3ED31AB9121FE1F60012B9A0 /* InfoView.xib */; };
+		3E5CE0042EF0A00000AFE6CA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3E5CE0032EF0A00000AFE6CA /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -61,6 +62,7 @@
 		3EA9809B1157451300526A21 /* 2bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = 2bell.wav; sourceTree = "<group>"; };
 		3EA9809C1157451300526A21 /* 3bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = 3bell.wav; sourceTree = "<group>"; };
 		3ED31AB9121FE1F60012B9A0 /* InfoView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = InfoView.xib; sourceTree = "<group>"; };
+		3E5CE0032EF0A00000AFE6CA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8D1107310486CEB800E47090 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = ../Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -124,6 +126,7 @@
 				2899E5210DE3E06400AC0155 /* PresentationTimerViewController.xib */,
 				3E55F4030E7BAD58008D9D4B /* TimePickerViewController.xib */,
 				3ED31AB9121FE1F60012B9A0 /* InfoView.xib */,
+				3E5CE0032EF0A00000AFE6CA /* PrivacyInfo.xcprivacy */,
 				8D1107310486CEB800E47090 /* Info.plist */,
 				3E359C3F1D721DF1003477BE /* Localizable.strings */,
 				3E359C431D721E11003477BE /* InfoPlist.strings */,
@@ -236,6 +239,7 @@
 				3EA980A01157451300526A21 /* 2bell.wav in Resources */,
 				3EA980A11157451300526A21 /* 3bell.wav in Resources */,
 				3ED31ABA121FE1F60012B9A0 /* InfoView.xib in Resources */,
+				3E5CE0042EF0A00000AFE6CA /* PrivacyInfo.xcprivacy in Resources */,
 				3E83692A2483D6F500527C41 /* GoogleService-Info.plist in Resources */,
 				3E7763BF1D7210FE006FD94B /* LaunchScreeen.storyboard in Resources */,
 				3E359C451D721E11003477BE /* InfoPlist.strings in Resources */,
