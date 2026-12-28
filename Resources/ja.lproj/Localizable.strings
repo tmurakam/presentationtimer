@@ -6,4 +6,9 @@
 
 "Use as presentation end time" = "プレゼン終了時間として使用";
 
+"Info" = "情報";
+"Presentation Timer" = "プレゼンタイマ";
+"Version %@" = "バージョン %@";
+"Support site" = "サポートサイト";
+
 "HelpURL" = "http://apps.tmurakam.org/presentationTimer/index.html";

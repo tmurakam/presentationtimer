@@ -64,11 +64,13 @@ final class LayoutTests: XCTestCase {
             let info = InfoVC()
             try show(UINavigationController(rootViewController: info), width, height, horizontal, vertical)
 
-            let root = try XCTUnwrap(info.view)
-            let button = try XCTUnwrap(root.subviews.compactMap { $0 as? UIButton }.first)
-            let labelsBottom = try XCTUnwrap(root.subviews.compactMap { $0 as? UILabel }.map { $0.frame.maxY }.max())
-            XCTAssertGreaterThanOrEqual(button.frame.minY, labelsBottom, "\(width)x\(height)")
-            XCTAssertLessThanOrEqual(button.frame.maxY, root.bounds.maxY, "\(width)x\(height)")
+            let table = try XCTUnwrap(info.tableView)
+            table.layoutIfNeeded()
+            let header = table.rectForHeader(inSection: 0), row = table.rectForRow(at: IndexPath(row: 0, section: 0))
+            XCTAssertGreaterThan(header.height, 120, "\(width)x\(height)")
+            XCTAssertGreaterThanOrEqual(row.minY, header.maxY, "\(width)x\(height)")
+            XCTAssertGreaterThanOrEqual(table.rectForFooter(inSection: 0).minY, row.maxY, "\(width)x\(height)")
+            let root = try XCTUnwrap(info.navigationController?.view)
             attach(root, "info-\(Int(width))x\(Int(height))")
         }
     }
