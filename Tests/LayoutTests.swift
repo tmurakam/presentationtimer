@@ -496,7 +496,7 @@ final class ScreenTests: XCTestCase {
         let settings = SettingsVC(timer: vc.mTimer) { changes += 1 }
         settings.loadViewIfNeeded()
         func circle(_ row: Int) throws -> UIButton {
-            let cell = settings.tableView(settings.tableView, cellForRowAt: IndexPath(row: row, section: 0))
+            let cell = settings.tableView(settings.tableView, cellForRowAt: IndexPath(row: row, section: 1))
             return try XCTUnwrap(cell as? IconButtonCell).iconButton
         }
         try circle(1).sendActions(for: .touchUpInside)
@@ -524,7 +524,7 @@ final class ScreenTests: XCTestCase {
         window.isHidden = false
         defer { window.isHidden = true }
         window.layoutIfNeeded()
-        settings.tableView(settings.tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
+        settings.tableView(settings.tableView, didSelectRowAt: IndexPath(row: 1, section: 1))
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
         let editor = try XCTUnwrap(nv.viewControllers.last as? BellSetVC)
         editor.loadViewIfNeeded()
