@@ -200,4 +200,58 @@ final class TimerModelTests: XCTestCase {
         }
         XCTAssertEqual(bells[0].playCount, 1)
     }
+
+    // MARK: 設定の保存
+
+    /// 保存した設定が、次の起動で読み込まれること
+    func testSettingsAreRestored() {
+        for (i, time) in [61, 122, 3723].enumerated() {
+            model.setBellTime(time, index: i)
+        }
+        model.countDownTarget = 3
+        model.saveDefaults()
+
+        let restored = TimerModel(defaults: defaults)
+        XCTAssertEqual((0..<NUM_BELLS).map { restored.bellTime($0) }, [61, 122, 3723])
+        XCTAssertEqual(restored.countDownTarget, 3)
+    }
+
+    /// 以前のバージョン (4.4.0 など) で保存した設定を引き継ぐこと。キーの名前は変えない
+    func testSettingsOfOlderVersionsAreRead() {
+        defaults.set(300, forKey: "bell1Time")
+        defaults.set(420, forKey: "bell2Time")
+        defaults.set(600, forKey: "bell3Time")
+        defaults.set(1, forKey: "countDownTarget")
+
+        let restored = TimerModel(defaults: defaults)
+        XCTAssertEqual((0..<NUM_BELLS).map { restored.bellTime($0) }, [300, 420, 600])
+        XCTAssertEqual(restored.countDownTarget, 1)
+    }
+
+    func testDefaultSettings() {
+        let initial = TimerModel(defaults: defaults)
+        XCTAssertEqual((0..<NUM_BELLS).map { initial.bellTime($0) }, [13 * 60, 15 * 60, 20 * 60])
+        XCTAssertEqual(initial.countDownTarget, 2)
+    }
+
+    // MARK: 文字列
+
+    func testTimeText() {
+        XCTAssertEqual([0, 59, 60, 3599, 3600, 3723, 36000].map { TimerModel.timeText($0) },
+                ["00:00", "00:59", "01:00", "59:59", "1:00:00", "1:02:03", "10:00:00"])
+    }
+
+    /// 英語と日本語で、同じ文字列がそろっていること
+    func testLocalizedStringsHaveTheSameKeys() throws {
+        for table in ["Localizable", "InfoPlist"] {
+            let strings = try ["Base", "ja"].map { language -> [String: String] in
+                let url = try XCTUnwrap(Bundle.main.url(forResource: table, withExtension: "strings",
+                        subdirectory: nil, localization: language), "\(table) \(language)")
+                return try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+            }
+            XCTAssertFalse(strings[0].isEmpty, table)
+            XCTAssertEqual(strings[0].keys.sorted(), strings[1].keys.sorted(), table)
+            XCTAssertFalse(strings.contains { $0.values.contains("") }, table)
+        }
+    }
 }
