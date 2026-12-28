@@ -1,0 +1,167 @@
+import XCTest
+@testable import PresentationTimer
+
+/// ベルの操作を記録する TimerInfo
+private class FakeTimerInfo: TimerInfo {
+    var playCount = 0
+    var scheduledDelays: [TimeInterval] = []
+    var stopCount = 0
+
+    override func playBell() { playCount += 1 }
+    override func playBell(delay: TimeInterval) { scheduledDelays.append(delay) }
+    override func stopBell() { stopCount += 1 }
+}
+
+final class TimerModelTests: XCTestCase {
+    private let suiteName = "TimerModelTests"
+    private var defaults: UserDefaults!
+    private var now: TimeInterval = 1000
+    private var bells: [FakeTimerInfo] = []
+    private var model: TimerModel!
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: suiteName)
+        defaults.removePersistentDomain(forName: suiteName)
+        now = 1000
+        bells = (0..<NUM_BELLS).map { _ in FakeTimerInfo() }
+        model = TimerModel(clock: { [unowned self] in self.now }, timerInfo: bells, defaults: defaults)
+        for (i, time) in [10, 20, 30].enumerated() {
+            model.setBellTime(time, index: i)
+        }
+    }
+
+    override func tearDown() {
+        model.stopTimer()
+        defaults.removePersistentDomain(forName: suiteName)
+        super.tearDown()
+    }
+
+    private func advance(_ seconds: TimeInterval) {
+        now += seconds
+        model.tick()
+    }
+
+    private var playCounts: [Int] { bells.map { $0.playCount } }
+
+    // MARK: 経過時間
+
+    func testElapsedTimeDoesNotDependOnTicks() {
+        model.startTimer()
+        now += 125.5 // tick が一度も来なくても進む
+        XCTAssertEqual(model.currentTime, 125)
+    }
+
+    func testPauseKeepsFractionOfSecond() {
+        for _ in 0..<10 {
+            model.startTimer()
+            now += 0.75
+            model.stopTimer()
+            now += 100 // 停止中は進まない
+        }
+        XCTAssertEqual(model.currentTime, 7)
+    }
+
+    func testRepeatedBackgroundDoesNotLoseTime() {
+        model.startTimer()
+        for _ in 0..<10 {
+            now += 0.25
+            model.appSuspended()
+            now += 1.75
+            model.appResumed()
+        }
+        XCTAssertEqual(model.currentTime, 20)
+    }
+
+    func testReset() {
+        model.startTimer()
+        advance(15)
+        model.stopTimer()
+        model.resetTimer()
+        XCTAssertEqual(model.currentTime, 0)
+
+        model.startTimer()
+        advance(10)
+        XCTAssertEqual(playCounts, [2, 0, 0], "リセット後は同じベルがもう一度鳴る")
+    }
+
+    // MARK: ベル
+
+    func testEachBellRingsOnce() {
+        model.startTimer()
+        for _ in 0..<400 {
+            advance(0.125)
+        }
+        XCTAssertEqual(playCounts, [1, 1, 1])
+    }
+
+    func testBellRingsEvenIfItsSecondIsSkipped() {
+        model.startTimer()
+        advance(9)
+        advance(3)
+        XCTAssertEqual(playCounts, [1, 0, 0])
+    }
+
+    func testOnlyLatestBellRingsWhenSeveralArePassed() {
+        model.startTimer()
+        advance(25)
+        XCTAssertEqual(playCounts, [0, 1, 0])
+    }
+
+    // MARK: バックグラウンド
+
+    func testRemainingBellsAreScheduledWithExactDelay() {
+        model.startTimer()
+        advance(12.5)
+        model.appSuspended()
+        XCTAssertEqual(bells.map { $0.scheduledDelays }, [[], [7.5], [17.5]])
+    }
+
+    func testBellPassedInBackgroundDoesNotRingAgain() {
+        model.startTimer()
+        advance(5)
+        model.appSuspended()
+        now += 10 // 15 秒
+        model.appResumed()
+        model.tick()
+        advance(1)
+        XCTAssertEqual(playCounts, [0, 0, 0])
+        XCTAssertEqual(bells.map { $0.stopCount }, [0, 1, 1], "未来の予約だけを取り消す")
+
+        advance(4) // 20 秒
+        XCTAssertEqual(playCounts, [0, 1, 0])
+    }
+
+    func testTicksAreIgnoredInBackground() {
+        model.startTimer()
+        model.appSuspended()
+        advance(15)
+        XCTAssertEqual(playCounts, [0, 0, 0])
+    }
+
+    func testSuspendWhileStopped() {
+        model.appSuspended()
+        now += 60
+        model.appResumed()
+        XCTAssertEqual(model.currentTime, 0)
+        XCTAssertEqual(bells.flatMap { $0.scheduledDelays }, [])
+    }
+
+    // MARK: 実際のタイマー
+
+    func testTimerFiresWhileTracking() {
+        let real = TimerModel(timerInfo: bells, defaults: defaults)
+        for i in 0..<NUM_BELLS {
+            real.setBellTime(i == 0 ? 1 : 100, index: i)
+        }
+        real.startTimer()
+        defer { real.stopTimer() }
+
+        // ピッカー操作中と同じ run loop モードだけを回す
+        let limit = Date(timeIntervalSinceNow: 3)
+        while bells[0].playCount == 0 && Date() < limit {
+            RunLoop.main.run(mode: .tracking, before: Date(timeIntervalSinceNow: 0.1))
+        }
+        XCTAssertEqual(bells[0].playCount, 1)
+    }
+}
