@@ -91,6 +91,12 @@ class TimerModel: NSObject {
     /** プレゼン終了時刻タイマのインデックス(1 origin) */
     var countDownTarget: Int = 0
 
+    /// 保存したセット。選択中のセットの時刻は mTimerInfo が最新なので、bellSets から読む
+    private var mBellSets: [BellSet] = []
+
+    /// 使っているセットの位置
+    private(set) var currentSet = 0
+
     /** タイマ稼働中? */
     var timerRunning: Bool {
         get {
@@ -155,29 +161,11 @@ class TimerModel: NSObject {
         for i in 0..<NUM_BELLS {
             let ti = mTimerInfo[i]
 
-            var bellTime = defaults.integer(forKey: "bell\(i + 1)Time")
-            if (bellTime == 0) {
-                switch i {
-                case 0:
-                    bellTime = 13 * 60
-                case 1:
-                    bellTime = 15 * 60
-                case 2:
-                    bellTime = 20 * 60
-                default:
-                    break // NEVER
-                }
-            }
-            ti.bellTime = bellTime
-
             let avp = loadWav(name: "\(i + 1)bell")
             ti.soundBell = avp
         }
 
-        countDownTarget = defaults.integer(forKey: "countDownTarget")
-        if (countDownTarget == 0) {
-            countDownTarget = 2
-        }
+        loadBellSets()
 
         mInterruptionObserver = NotificationCenter.default.addObserver(
                 forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] notification in
@@ -208,6 +196,124 @@ class TimerModel: NSObject {
         }
     }
 
+    // MARK: ベルのセット
+
+    /**
+     保存したセットを読む。
+
+     選択中のセットの時刻は、セットのなかった版と同じキー (bell1Time など) にも保存していて、そちらを優先する。
+     セットのなかった版からの引き継ぎと、起動引数での指定のため
+     */
+    private func loadBellSets() {
+        if let data = mDefaults.data(forKey: "bellSets"),
+           let sets = try? JSONDecoder().decode([BellSet].self, from: data),
+           !sets.isEmpty, sets.allSatisfy({ $0.isValid }) {
+            mBellSets = sets
+            currentSet = min(max(mDefaults.integer(forKey: "currentBellSet"), 0), sets.count - 1)
+        } else {
+            mBellSets = [BellSet(name: BellSet.defaultName(1), times: BellSet.defaultTimes, target: BellSet.defaultTarget)]
+            currentSet = 0
+        }
+
+        applyCurrentSet()
+        for i in 0..<NUM_BELLS {
+            let time = mDefaults.integer(forKey: "bell\(i + 1)Time")
+            if (time > 0) {
+                mTimerInfo[i].bellTime = time
+            }
+        }
+        let target = mDefaults.integer(forKey: "countDownTarget")
+        if ((1...NUM_BELLS).contains(target)) {
+            countDownTarget = target
+        }
+    }
+
+    /// 選択中のセットの時刻をベルに反映する
+    private func applyCurrentSet() {
+        let set = mBellSets[currentSet]
+        for i in 0..<NUM_BELLS {
+            mTimerInfo[i].bellTime = set.times[i]
+        }
+        countDownTarget = set.target
+    }
+
+    /// ベルのセット。必ず 1 つ以上ある
+    var bellSets: [BellSet] {
+        var sets = mBellSets
+        sets[currentSet].times = mTimerInfo.map { $0.bellTime }
+        sets[currentSet].target = countDownTarget
+        return sets
+    }
+
+    /**
+     使うセットを切り替える
+     - Returns: 切り替えたかどうか。動作中は切り替えない
+     */
+    @discardableResult
+    func selectBellSet(_ index: Int) -> Bool {
+        if (timerRunning) {
+            return false
+        }
+        mBellSets = bellSets
+        currentSet = index
+        applyCurrentSet()
+        saveDefaults()
+        return true
+    }
+
+    /**
+     初期値のセットを追加する。使うセットは変えない
+     - Returns: 追加した位置
+     */
+    func addBellSet() -> Int {
+        let names = Set(mBellSets.map { $0.name })
+        var number = mBellSets.count + 1
+        while (names.contains(BellSet.defaultName(number))) {
+            number += 1
+        }
+        mBellSets.append(BellSet(name: BellSet.defaultName(number), times: BellSet.defaultTimes, target: BellSet.defaultTarget))
+        saveDefaults()
+        return mBellSets.count - 1
+    }
+
+    func updateBellSet(_ index: Int, _ update: (inout BellSet) -> Void) {
+        var sets = bellSets
+        update(&sets[index])
+        mBellSets = sets
+        applyCurrentSet()
+        saveDefaults()
+    }
+
+    /// 最後の 1 つと、動作中に使っているセットは削除できない
+    func canRemoveBellSet(_ index: Int) -> Bool {
+        mBellSets.count > 1 && !(timerRunning && index == currentSet)
+    }
+
+    /**
+     セットを削除する。使っているセットなら、1 つ前 (なければ次) のセットに切り替える
+     - Returns: 削除したかどうか
+     */
+    @discardableResult
+    func removeBellSet(_ index: Int) -> Bool {
+        if (!canRemoveBellSet(index)) {
+            return false
+        }
+        mBellSets = bellSets
+        mBellSets.remove(at: index)
+        if (index <= currentSet) {
+            currentSet = max(currentSet - 1, 0)
+        }
+        applyCurrentSet()
+        saveDefaults()
+        return true
+    }
+
+    /// メイン画面にベルの時刻を表示するか
+    var showsBellTimes: Bool {
+        get { mDefaults.object(forKey: "showsBellTimes") as? Bool ?? true }
+        set { mDefaults.set(newValue, forKey: "showsBellTimes") }
+    }
+
     /**
      Save default values
      */
@@ -217,6 +323,10 @@ class TimerModel: NSObject {
             defaults.set(mTimerInfo[i].bellTime, forKey: "bell\(i + 1)Time")
         }
         defaults.set(countDownTarget, forKey: "countDownTarget")
+        if let data = try? JSONEncoder().encode(bellSets) {
+            defaults.set(data, forKey: "bellSets")
+            defaults.set(currentSet, forKey: "currentBellSet")
+        }
         defaults.synchronize()
     }
 

@@ -236,6 +236,114 @@ final class TimerModelTests: XCTestCase {
 
     // MARK: 文字列
 
+    // MARK: ベルのセット
+
+    private func restored() -> TimerModel { TimerModel(defaults: defaults) }
+
+    /// セットのない版の設定が、1 つ目のセットになること
+    func testOldSettingsBecomeTheFirstSet() {
+        for (i, time) in [300, 420, 600].enumerated() {
+            defaults.set(time, forKey: "bell\(i + 1)Time")
+        }
+        defaults.set(3, forKey: "countDownTarget")
+        XCTAssertEqual(restored().bellSets, [BellSet(name: BellSet.defaultName(1), times: [300, 420, 600], target: 3)])
+    }
+
+    func testSetsAreSwitchedAndRestored() {
+        model.countDownTarget = 3
+        let index = model.addBellSet()
+        XCTAssertEqual(index, 1)
+        XCTAssertEqual(model.currentSet, 0)
+        model.updateBellSet(index) {
+            $0.name = "練習"
+            $0.times = [40, 50, 60]
+            $0.target = 1
+        }
+        XCTAssertEqual((0..<NUM_BELLS).map { model.bellTime($0) }, [10, 20, 30]) // 使っていないセットの変更は影響しない
+
+        XCTAssertTrue(model.selectBellSet(index))
+        for m in [model!, restored()] {
+            XCTAssertEqual(m.currentSet, 1)
+            XCTAssertEqual((0..<NUM_BELLS).map { m.bellTime($0) }, [40, 50, 60])
+            XCTAssertEqual(m.countDownTarget, 1)
+            XCTAssertEqual(m.bellSets, [BellSet(name: BellSet.defaultName(1), times: [10, 20, 30], target: 3),
+                                        BellSet(name: "練習", times: [40, 50, 60], target: 1)])
+        }
+
+        // 元のセットに戻しても、それぞれの時刻が残ること
+        model.selectBellSet(0)
+        XCTAssertEqual((0..<NUM_BELLS).map { restored().bellTime($0) }, [10, 20, 30])
+        XCTAssertEqual(restored().bellSets[1].times, [40, 50, 60])
+    }
+
+    func testSetIsNotSwitchedWhileRunning() {
+        let index = model.addBellSet()
+        model.startTimer()
+        XCTAssertFalse(model.selectBellSet(index))
+        XCTAssertFalse(model.removeBellSet(0))
+        XCTAssertTrue(model.removeBellSet(index))
+        XCTAssertEqual((0..<NUM_BELLS).map { model.bellTime($0) }, [10, 20, 30])
+    }
+
+    /// 途中で止めてセットを替えたとき、すでに過ぎた時刻のベルは鳴らないこと
+    func testPassedBellsOfTheNewSetDoNotRing() {
+        let index = model.addBellSet()
+        model.updateBellSet(index) { $0.times = [5, 8, 12] }
+        model.startTimer()
+        advance(9)
+        model.stopTimer()
+        model.selectBellSet(index)
+        model.startTimer()
+        advance(1)
+        XCTAssertEqual(playCounts, [0, 0, 0])
+        advance(2)
+        XCTAssertEqual(playCounts, [0, 0, 1])
+    }
+
+    func testRemoveSets() {
+        XCTAssertFalse(model.removeBellSet(0)) // 最後の 1 つは消せない
+        for (i, time) in [100, 200].enumerated() {
+            _ = model.addBellSet()
+            model.updateBellSet(i + 1) { $0.times = [time, time + 1, time + 2] }
+        }
+        model.selectBellSet(1)
+
+        // 使っているセットより前を消しても、使うセットは変わらない
+        XCTAssertTrue(model.removeBellSet(0))
+        XCTAssertEqual(model.currentSet, 0)
+        XCTAssertEqual(model.bellTime(0), 100)
+
+        // 使っているセットを消すと、隣のセットになる
+        XCTAssertTrue(model.removeBellSet(0))
+        XCTAssertEqual(restored().bellSets.map { $0.times }, [[200, 201, 202]])
+        XCTAssertEqual(restored().bellTime(0), 200)
+    }
+
+    func testNewSetNamesAreUnique() {
+        _ = model.addBellSet()
+        _ = model.addBellSet()
+        model.removeBellSet(1)
+        _ = model.addBellSet()
+        XCTAssertEqual(Set(model.bellSets.map { $0.name }).count, 3)
+    }
+
+    /// 保存したセットが壊れていても、今の時刻は失われないこと
+    func testBrokenSetsFallBackToCurrentTimes() throws {
+        model.saveDefaults()
+        let invalid = try JSONEncoder().encode([BellSet(name: "a", times: [1], target: 9)])
+        for data in [Data("x".utf8), Data("[]".utf8), invalid] {
+            defaults.set(data, forKey: "bellSets")
+            defaults.set(5, forKey: "currentBellSet")
+            XCTAssertEqual(restored().bellSets.map { $0.times }, [[10, 20, 30]])
+        }
+    }
+
+    func testShowsBellTimesIsOnByDefaultAndSaved() {
+        XCTAssertTrue(model.showsBellTimes)
+        model.showsBellTimes = false
+        XCTAssertFalse(restored().showsBellTimes)
+    }
+
     func testTimeText() {
         XCTAssertEqual([0, 59, 60, 3599, 3600, 3723, 36000].map { TimerModel.timeText($0) },
                 ["00:00", "00:59", "01:00", "59:59", "1:00:00", "1:02:03", "10:00:00"])

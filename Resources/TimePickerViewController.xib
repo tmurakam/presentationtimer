@@ -10,7 +10,6 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="TimePickerViewController">
             <connections>
-                <outlet property="mCdtButton" destination="21" id="25"/>
                 <outlet property="mPickerView" destination="JNr-SZ-zJB" id="diA-5k-eGI"/>
                 <outlet property="view" destination="1" id="15"/>
             </connections>
@@ -20,21 +19,6 @@
             <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
             <subviews>
-                <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="21">
-                    <rect key="frame" x="83" y="322" width="209" height="30"/>
-                    <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
-                    <state key="normal" title="Use as presentation end time">
-                        <color key="titleShadowColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                    </state>
-                    <state key="disabled" title="Use as presentation end time"/>
-                    <state key="selected" title="Use as presentation end time"/>
-                    <state key="highlighted" title="Use as presentation end time">
-                        <color key="titleColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                    </state>
-                    <connections>
-                        <action selector="onSetCountdownTarget:" destination="-1" eventType="touchUpInside" id="22"/>
-                    </connections>
-                </button>
                 <pickerView contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="JNr-SZ-zJB">
                     <rect key="frame" x="0.0" y="82" width="375" height="216"/>
                     <constraints>
@@ -49,8 +33,6 @@
             <viewLayoutGuide key="safeArea" id="Tp4-Sa-9Qk"/>
             <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
             <constraints>
-                <constraint firstItem="21" firstAttribute="centerX" secondItem="Tp4-Sa-9Qk" secondAttribute="centerX" id="1Ha-aA-u6E"/>
-                <constraint firstItem="21" firstAttribute="top" secondItem="JNr-SZ-zJB" secondAttribute="bottom" constant="24" id="1Ip-m5-XFS"/>
                 <constraint firstItem="Tp4-Sa-9Qk" firstAttribute="trailing" secondItem="JNr-SZ-zJB" secondAttribute="trailing" id="71e-nD-Nwz"/>
                 <constraint firstItem="JNr-SZ-zJB" firstAttribute="leading" secondItem="Tp4-Sa-9Qk" secondAttribute="leading" id="Qnm-ZL-8L6"/>
                 <constraint firstItem="JNr-SZ-zJB" firstAttribute="top" secondItem="1" secondAttribute="top" constant="82" id="mR7-37-UlH"/>

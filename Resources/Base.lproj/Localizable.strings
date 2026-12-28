@@ -10,6 +10,23 @@
 "sec" = "sec";
 "Use as presentation end time" = "Use as presentation end time";
 
+"Settings" = "Settings";
+"Bell Sets" = "Bell Sets";
+"Set %d" = "Set %d";
+"Use this set" = "Use this set";
+"Tap a circle to switch sets." = "Tap a circle to switch sets.";
+"Add Set" = "Add Set";
+"Edit Set" = "Edit Set";
+"Delete Set" = "Delete Set";
+"Cancel" = "Cancel";
+"Name" = "Name";
+"Bell Times" = "Bell Times";
+"Bell %d" = "Bell %d";
+"Tap a flag to set the presentation end time." = "Tap a flag to set the presentation end time.";
+"You can't switch sets while the timer is running." = "You can't switch sets while the timer is running.";
+"Display" = "Display";
+"Show bell times on the main screen" = "Show bell times on the main screen";
+
 "Info" = "Info";
 "Presentation Timer" = "Presentation Timer";
 "Version %@" = "Version %@";

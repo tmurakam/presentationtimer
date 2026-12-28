@@ -34,27 +34,97 @@ final class LayoutTests: XCTestCase {
 
     }
 
-    private func isBellListHidden(_ width: CGFloat, _ height: CGFloat,
-                                  _ horizontal: UIUserInterfaceSizeClass,
-                                  _ vertical: UIUserInterfaceSizeClass = .regular) throws -> Bool {
+    private func showMain(_ width: CGFloat, _ height: CGFloat, _ horizontal: UIUserInterfaceSizeClass,
+                          _ vertical: UIUserInterfaceSizeClass, _ model: TimerModel,
+                          _ insets: UIEdgeInsets = .zero) throws -> PresentationTimerViewController {
         let vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
+        vc.mTimer = model
+        vc.additionalSafeAreaInsets = insets
         try show(vc, width, height, horizontal, vertical)
-        return try XCTUnwrap(vc.bell1Button?.superview).isHidden
+        return vc
     }
 
-    func testBellListIsShownWhenThereIsRoom() throws {
-        XCTAssertFalse(try isBellListHidden(820, 1180, .regular), "iPad 縦")
-        XCTAssertFalse(try isBellListHidden(1180, 820, .regular), "iPad 横")
-        XCTAssertFalse(try isBellListHidden(402, 874, .compact), "iPhone 縦")
-        XCTAssertFalse(try isBellListHidden(320, 568, .compact), "iPhone SE 縦")
-        XCTAssertFalse(try isBellListHidden(375, 600, .compact), "小さい縦長ウィンドウ")
+    private func withModel(_ body: (TimerModel) throws -> Void) rethrows {
+        let suite = "LayoutTests"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try body(TimerModel(defaults: defaults))
     }
 
-    func testBellListIsHiddenWhenItOverlapsTheDigits() throws {
-        XCTAssertTrue(try isBellListHidden(820, 600, .regular))
-        XCTAssertTrue(try isBellListHidden(580, 485, .compact))
-        XCTAssertTrue(try isBellListHidden(320, 440, .compact))
-        XCTAssertTrue(try isBellListHidden(874, 402, .compact, .compact), "iPhone 横")
+    /// ベルの時刻が、数字にもボタンにも重ならず、全部見えること。場所がなければ隠れること
+    func testBellTimesFitBetweenTheDigitsAndTheButtons() throws {
+        let landscape = UIEdgeInsets(top: 0, left: 62, bottom: 20, right: 62)
+        let cases: [(CGFloat, CGFloat, UIUserInterfaceSizeClass, UIUserInterfaceSizeClass, UIEdgeInsets, Bool?)] = [
+            (820, 1180, .regular, .regular, .zero, true), (1180, 820, .regular, .regular, .zero, true),
+            (402, 874, .compact, .regular, .zero, true), (320, 568, .compact, .regular, .zero, true),
+            (874, 402, .compact, .compact, landscape, nil), (667, 375, .compact, .compact, .zero, nil),
+            (568, 320, .compact, .compact, .zero, nil), (820, 360, .regular, .regular, .zero, false)]
+        try withModel { model in
+            let index = model.addBellSet()
+            model.updateBellSet(index) {
+                $0.name = "とても長い名前のセット Very long name of a set"
+                $0.times = [3600, 2 * 3600, 9 * 3600 + 59 * 60 + 59]
+            }
+            for selected in [0, index] {
+                model.selectBellSet(selected)
+                for (width, height, horizontal, vertical, insets, isShown) in cases {
+                    let name = "summary\(selected)-\(Int(width))x\(Int(height))"
+                    let vc = try showMain(width, height, horizontal, vertical, model, insets)
+                    let summary = vc.summaryButton
+                    attach(vc.view, name)
+                    if let isShown = isShown {
+                        XCTAssertEqual(!summary.isHidden, isShown, name)
+                    }
+                    if (summary.isHidden) { continue }
+
+                    let label = try XCTUnwrap(vc.timeLabel)
+                    let digits = label.convert(try XCTUnwrap(drawnRect(of: label)), to: vc.view)
+                    XCTAssertGreaterThanOrEqual(summary.frame.minY, digits.maxY - 3, name)
+                    XCTAssertLessThanOrEqual(summary.frame.maxY, try XCTUnwrap(vc.bellButton).frame.minY, name)
+
+                    // 縮小できる範囲 (0.6 倍) で全部入ること
+                    let title = try XCTUnwrap(summary.attributedTitle(for: .normal))
+                    XCTAssertLessThanOrEqual(title.size().width * 0.6, summary.bounds.width, name)
+                    for time in model.bellSets[selected].times {
+                        XCTAssertTrue(title.string.contains(TimerModel.timeText(time)), name)
+                    }
+                }
+            }
+        }
+    }
+
+    /// ベルの時刻を表示しても、数字の大きさと位置が変わらないこと
+    func testBellTimesDoNotChangeTheDigits() throws {
+        try withModel { model in
+            for (width, height, vertical) in [(402, 874, .regular), (874, 402, .compact)] as [(CGFloat, CGFloat, UIUserInterfaceSizeClass)] {
+                let fonts = try [true, false].map { shows -> (UIFont, CGRect) in
+                    model.showsBellTimes = shows
+                    let vc = try showMain(width, height, .compact, vertical, model)
+                    if (!shows) { XCTAssertTrue(vc.summaryButton.isHidden) }
+                    let label = try XCTUnwrap(vc.timeLabel)
+                    let font = label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont
+                    return (try XCTUnwrap(font), label.frame)
+                }
+                XCTAssertEqual(fonts[0].0, fonts[1].0)
+                XCTAssertEqual(fonts[0].1, fonts[1].1)
+            }
+        }
+    }
+
+    func testSettingsScreens() throws {
+        try withModel { model in
+            _ = model.addBellSet()
+            for (width, height, horizontal, vertical) in [(402, 874, .compact, .regular), (320, 568, .compact, .regular),
+                    (580, 700, .regular, .regular)] as [(CGFloat, CGFloat, UIUserInterfaceSizeClass, UIUserInterfaceSizeClass)] {
+                for vc in [SettingsVC(timer: model) {}, BellSetVC(timer: model, index: 1) {}] {
+                    let nv = UINavigationController(rootViewController: vc)
+                    try show(nv, width, height, horizontal, vertical)
+                    XCTAssertEqual(vc.tableView.numberOfSections, 3)
+                    attach(nv.view, "\(type(of: vc))-\(Int(width))x\(Int(height))")
+                }
+            }
+        }
     }
 
     func testInfoScreenDoesNotOverlap() throws {
@@ -102,10 +172,9 @@ final class LayoutTests: XCTestCase {
         try show(vc, 466, 600, .compact, .regular)
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
 
-        let picker = try XCTUnwrap(vc.mPickerView), button = try XCTUnwrap(vc.mCdtButton)
+        let picker = try XCTUnwrap(vc.mPickerView)
         XCTAssertEqual(picker.frame.minX, 0)
         XCTAssertEqual(picker.frame.maxX, 466 - 84)
-        XCTAssertLessThanOrEqual(button.frame.maxX, 466 - 84)
         try checkUnits(vc, "safe area")
         attach(vc.view, "picker-safe-area")
     }
@@ -115,7 +184,6 @@ final class LayoutTests: XCTestCase {
         final class Delegate: TimePickerViewDelegate {
             var seconds: [Int] = []
             func timePickerViewSetTime(_ seconds: Int) { self.seconds.append(seconds) }
-            func timePickerViewSetCountdownTarget() {}
         }
         let delegate = Delegate()
         let vc = TimePickerViewController()
@@ -279,12 +347,17 @@ final class LayoutTests: XCTestCase {
             XCTAssertTrue(vc.view.bounds.contains(button.convert(button.bounds, to: vc.view)), name)
         }
 
-        // 情報ボタンと時刻の数字に重ならないこと
-        let info = try XCTUnwrap(vc.view.subviews.first { $0 is UIButton && !($0 is CustomButton) })
-        XCTAssertFalse(info.frame.intersects(try XCTUnwrap(vc.resetButton).frame), name)
+        // 設定ボタンと時刻の数字に重ならないこと
+        let settings = try XCTUnwrap(vc.settingsButton)
+        XCTAssertNotNil(settings.image(for: .normal))
+        XCTAssertFalse(settings.frame.intersects(try XCTUnwrap(vc.resetButton).frame), name)
         let label = try XCTUnwrap(vc.timeLabel)
         let digits = label.convert(try XCTUnwrap(drawnRect(of: label)), to: vc.view)
         XCTAssertLessThanOrEqual(digits.maxY, try XCTUnwrap(vc.bellButton).frame.minY, name)
+        XCTAssertFalse(settings.frame.intersects(digits), name)
+        XCTAssertTrue(vc.view.bounds.contains(settings.frame), name)
+        XCTAssertGreaterThan(settings.frame.minX, vc.view.bounds.midX, name)
+        XCTAssertEqual(settings.frame.midY < digits.minY, vc.view.bounds.height > vc.view.bounds.width, name)
         attach(vc.view, name)
     }
 
@@ -361,22 +434,27 @@ final class ScreenTests: XCTestCase {
                 XCTAssertEqual(vc.timeLabel?.textColor, color, "\(time) \(countdown)")
             }
         }
-        // ベルの一覧も同じ色
-        XCTAssertEqual([vc.bell1Button, vc.bell2Button, vc.bell3Button].map { $0?.titleColor(for: .normal) },
-                [vc.mColor1, vc.mColor2, vc.mColor3])
+        // ベルの時刻の表示も同じ色
+        vc.view.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
+        vc.view.layoutIfNeeded()
+        let title = vc.summaryButton.attributedTitle(for: .normal)
+        for (time, color) in [("00:10", vc.mColor1), ("00:20", vc.mColor2), ("00:30", vc.mColor3)] {
+            let range = ((title?.string ?? "") as NSString).range(of: time)
+            guard range.length > 0 else { XCTFail(time); continue }
+            XCTAssertEqual(title?.attribute(.foregroundColor, at: range.location, effectiveRange: nil) as? UIColor, color)
+        }
     }
 
-    /// 1 つ目のベルの時刻設定を開き、1:02:03 と「終了時間として使用」を選んだ状態にする
+    /// 1 つ目のベルの時刻設定を開き、1:02:03 を選んだ状態にする
+    private lazy var editor = BellSetVC(timer: vc.mTimer, index: 0) { [unowned self] in self.changes += 1 }
+    private var changes = 0
+
     private func editFirstBell() throws -> TimePickerViewController {
-        vc.mEditingItem = 1
-        let picker = TimePickerViewController()
-        picker.delegate = vc
-        picker.seconds = vc.mTimer.bellTime(0)
+        let picker = editor.makeTimePicker(0)
         picker.loadViewIfNeeded()
         for (component, row) in [1, 2, 3].enumerated() {
             try XCTUnwrap(picker.mPickerView).selectRow(row, inComponent: component, animated: false)
         }
-        picker.onSetCountdownTarget(self)
         return picker
     }
 
@@ -389,12 +467,95 @@ final class ScreenTests: XCTestCase {
 
     func testDoneSavesSettings() throws {
         try editFirstBell().onDone()
-        checkSettings([3723, 20, 30], 1)
-        XCTAssertEqual(vc.bell1Button?.title(for: .normal), "1:02:03")
+        checkSettings([3723, 20, 30], 2)
+        XCTAssertGreaterThan(changes, 0)
     }
 
     func testCancelKeepsSettings() throws {
         try editFirstBell().onCancel()
+        checkSettings([10, 20, 30], 2)
+        XCTAssertEqual(changes, 0)
+    }
+
+    /// 名前を変えて画面を閉じると保存されること。空にした場合は元の名前のまま
+    func testRenameSet() {
+        editor.loadViewIfNeeded()
+        editor.nameField.text = "  学会  "
+        editor.viewWillDisappear(false)
+        XCTAssertEqual(TimerModel(defaults: defaults).bellSets[0].name, "学会")
+
+        editor.nameField.text = " "
+        editor.viewWillDisappear(false)
+        XCTAssertEqual(TimerModel(defaults: defaults).bellSets[0].name, "学会")
+    }
+
+    /// 設定画面の丸を押すとセットが切り替わり、動作中は切り替わらないこと
+    func testSwitchSetsOnSettingsScreen() throws {
+        _ = vc.mTimer.addBellSet()
+        var changes = 0
+        let settings = SettingsVC(timer: vc.mTimer) { changes += 1 }
+        settings.loadViewIfNeeded()
+        func circle(_ row: Int) throws -> UIButton {
+            let cell = settings.tableView(settings.tableView, cellForRowAt: IndexPath(row: row, section: 0))
+            return try XCTUnwrap(cell as? IconButtonCell).iconButton
+        }
+        try circle(1).sendActions(for: .touchUpInside)
+        checkSettings([780, 900, 1200], 2)
+        XCTAssertEqual(changes, 1)
+        XCTAssertEqual(try (0..<2).map { try circle($0).accessibilityTraits.contains(.selected) }, [false, true])
+
+        vc.mTimer.startTimer()
+        XCTAssertFalse(try circle(0).isEnabled)
+        try circle(0).sendActions(for: .touchUpInside)
+        checkSettings([780, 900, 1200], 2)
+        XCTAssertEqual(changes, 1)
+    }
+
+    /// 設定画面の行を押すと、使うセットは変わらず、そのセットの編集画面が開くこと
+    func testTapSetToEdit() throws {
+        _ = vc.mTimer.addBellSet()
+        vc.mTimer.updateBellSet(1) { $0.name = "練習" }
+        let settings = SettingsVC(timer: vc.mTimer) {}
+        let nv = UINavigationController(rootViewController: settings)
+        // iOS 17 では、表示していない画面への移動は反映されないので、ウィンドウに表示する
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = nv
+        window.isHidden = false
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        settings.tableView(settings.tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+        let editor = try XCTUnwrap(nv.viewControllers.last as? BellSetVC)
+        editor.loadViewIfNeeded()
+        XCTAssertEqual(editor.nameField.text, "練習")
+        XCTAssertEqual(vc.mTimer.currentSet, 0)
+    }
+
+    /// 旗を押すと、プレゼン終了時間がそのベルに移ること
+    func testTapFlagToSetEndTime() throws {
+        func flags() throws -> [UIButton] {
+            try (0..<NUM_BELLS).map { row in
+                let cell = editor.tableView(editor.tableView, cellForRowAt: IndexPath(row: row, section: 1))
+                return try XCTUnwrap(cell as? IconButtonCell).iconButton
+            }
+        }
+        editor.loadViewIfNeeded()
+        XCTAssertEqual(try flags().map { $0.accessibilityTraits.contains(.selected) }, [false, true, false])
+
+        try flags()[2].sendActions(for: .touchUpInside)
+        checkSettings([10, 20, 30], 3)
+        XCTAssertEqual(changes, 1)
+        XCTAssertEqual(try flags().map { $0.accessibilityTraits.contains(.selected) }, [false, false, true])
+    }
+
+    func testDeleteSetOnEditScreen() {
+        let index = vc.mTimer.addBellSet()
+        let editor = BellSetVC(timer: vc.mTimer, index: index) {}
+        editor.loadViewIfNeeded()
+        editor.deleteSet()
+        editor.viewWillDisappear(false) // 削除したセットの名前を保存しようとしないこと
+        XCTAssertEqual(vc.mTimer.bellSets.count, 1)
         checkSettings([10, 20, 30], 2)
     }
 }

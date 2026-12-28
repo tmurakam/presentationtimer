@@ -7,7 +7,7 @@ Android 版は別リポジトリ (presentationtimer-android)。
 
 時刻をできるだけ大きく表示する。学会などでかなり遠くから見るため、数字は画面の横幅いっぱいにしている。
 
-- ほかの部品のために数字を縮めない。場所が足りないときは、ほかの部品を縮めるか隠す (例: 低いウィンドウではベル一覧を隠す)。
+- ほかの部品のために数字を縮めない。場所が足りないときは、ほかの部品を縮めるか隠す (例: 低いウィンドウではベルの時刻の行を隠す)。
 - ボタンなどは、数字に重ねず、数字より目立たせない。
 - 数字の大きさと位置は `PresentationTimerViewController.layoutTimeLabel()` で計算する。`UILabel` の自動縮小は、余白のせいで横幅いっぱいになる前に縮むことがあるので使わない。
 
@@ -30,6 +30,9 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
 - `Classes/SceneDelegate.swift`: ウィンドウ生成と、バックグラウンド移行・復帰の通知。
 - `Classes/PresentationTimerViewController.swift`: メイン画面。
 - `Classes/TimerModel.swift`: タイマーとベルのロジック、設定の保存 (UserDefaults)。
+- `Classes/BellSet.swift`: ベルの時刻のセット。
+- `Classes/SettingsVC.swift`: 設定画面 (セットの切り替えなど)。
+- `Classes/BellSetVC.swift`: セットの編集画面。
 - `Classes/TimePickerViewController.swift`: ベル時刻の設定画面。
 - `Classes/InfoVC.swift`: 情報画面。
 - `Resources/`: XIB、ローカライズ文字列 (`Base.lproj` が英語、`ja.lproj` が日本語)、ベル音。
@@ -44,6 +47,7 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
 - バックグラウンド中は `TimerModel` の定期処理を無視する。移行時に残りのベルを `AVAudioPlayer.play(atTime:)` で予約し、復帰時にまだ鳴っていない予約を取り消す。ここを変えたら、バックグラウンド中のベル、復帰後の経過時間、ベルの二重鳴りを確認する。
 - 音はほかのアプリと同時に鳴らす設定 (`.mixWithOthers`)。外すと、ほかのアプリの再生で予約済みのベルが止まる。電話などの中断後は残りのベルを予約し直す。ここを変えたら、バックグラウンド中に動画再生と電話を実機で試す。
 - Other Linker Flags の `-ObjC` は外さない。外すと、エラーも警告もなく Firebase Analytics が起動しなくなる。
+- ベルのセットは UserDefaults の `bellSets` に保存する。選択中のセットの時刻は、セットのなかった版と同じ `bell1Time` などにも必ず保存し、読むときはそちらを優先する (古い版からの引き継ぎと、起動引数での指定のため)。
 - 画面の文字列を追加・変更したら、`Base.lproj` と `ja.lproj` の両方を更新する。
 
 ### ベルの動作確認

@@ -35,18 +35,13 @@ import UIKit
 
 protocol TimePickerViewDelegate: AnyObject {
     func timePickerViewSetTime(_ seconds: Int)
-    func timePickerViewSetCountdownTarget()
 }
 
 class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPickerViewDelegate {
     //@IBOutlet weak var mPicker: UIDatePicker?
     @IBOutlet weak var mPickerView: UIPickerView?
-    @IBOutlet weak var mCdtButton: UIButton?
 
     var seconds: Int = 0
-
-    /// 編集中のベルがプレゼン終了時間かどうか
-    var isCountdownTarget = false
 
     weak var delegate: TimePickerViewDelegate?
 
@@ -78,38 +73,6 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
                 action: #selector(onDone))
 
         unitLabels.forEach { mPickerView?.addSubview($0) }
-
-        setupCountdownTargetButton()
-        updateCountdownTargetButton()
-    }
-
-    private func setupCountdownTargetButton() {
-        let title = NSLocalizedString("Use as presentation end time", comment: "")
-
-        var config = UIButton.Configuration.plain()
-        config.title = title
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont(name: "Helvetica-Bold", size: 15)
-            return attributes
-        }
-        config.imagePadding = 8
-        mCdtButton?.configuration = config
-
-        // XIB で設定された各状態のタイトルが優先されるため、こちらも更新する
-        mCdtButton?.setTitle(title, for: .normal)
-        mCdtButton?.setTitle(title, for: .highlighted)
-    }
-
-    /// プレゼン終了時間ボタンの表示を更新する (選択中はチェック付き)
-    private func updateCountdownTargetButton() {
-        mCdtButton?.configuration?.image = UIImage(systemName: isCountdownTarget ? "checkmark.circle.fill" : "circle")
-
-        if (isCountdownTarget) {
-            mCdtButton?.accessibilityTraits.insert(.selected)
-        } else {
-            mCdtButton?.accessibilityTraits.remove(.selected)
-        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -209,20 +172,11 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
         // ピッカーが止まる前に完了を押した場合も、0 秒にはしない
         self.seconds = max(1, selectedSeconds)
         delegate?.timePickerViewSetTime(self.seconds)
-        if (isCountdownTarget) {
-            delegate?.timePickerViewSetCountdownTarget()
-        }
         dismiss(animated: true)
     }
 
     @IBAction func onCancel() {
         dismiss(animated: true)
-    }
-
-    @IBAction func onSetCountdownTarget(_ sender: Any) {
-        // 終了時間は必ずどれか1つのベルなので、解除はできない。保存は onDone で行う
-        isCountdownTarget = true
-        updateCountdownTargetButton()
     }
 
     override var shouldAutorotate: Bool {

@@ -27,6 +27,9 @@
 		3E89289428210CB500DD9AB3 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 3E89289328210CB500DD9AB3 /* FirebaseAnalytics */; };
 		3E89289628210CB500DD9AB3 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 3E89289528210CB500DD9AB3 /* FirebaseCrashlytics */; };
 		3E9E884228229D7D0091ADB8 /* InfoVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9E884128229D7D0091ADB8 /* InfoVC.swift */; };
+		3E5B5E822F00000100A1B2C3 /* BellSetVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5B5E722F00000100A1B2C3 /* BellSetVC.swift */; };
+		3E5B5E812F00000100A1B2C3 /* SettingsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5B5E712F00000100A1B2C3 /* SettingsVC.swift */; };
+		3E5B5E802F00000100A1B2C3 /* BellSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5B5E702F00000100A1B2C3 /* BellSet.swift */; };
 		3E9E88442822AD670091ADB8 /* TimerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9E88432822AD670091ADB8 /* TimerModel.swift */; };
 		3E9E88462822C4BC0091ADB8 /* PresentationTimerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9E88452822C4BC0091ADB8 /* PresentationTimerViewController.swift */; };
 		3EA9809F1157451300526A21 /* 1bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3EA9809A1157451300526A21 /* 1bell.wav */; };
@@ -69,6 +72,9 @@
 		3E89289828210EDD00DD9AB3 /* base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = base; path = Base.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3E89289928210EED00DD9AB3 /* base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = base; path = Base.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		3E9E884128229D7D0091ADB8 /* InfoVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InfoVC.swift; sourceTree = "<group>"; };
+		3E5B5E722F00000100A1B2C3 /* BellSetVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BellSetVC.swift; sourceTree = "<group>"; };
+		3E5B5E712F00000100A1B2C3 /* SettingsVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsVC.swift; sourceTree = "<group>"; };
+		3E5B5E702F00000100A1B2C3 /* BellSet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BellSet.swift; sourceTree = "<group>"; };
 		3E9E88432822AD670091ADB8 /* TimerModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TimerModel.swift; sourceTree = "<group>"; };
 		3E9E88452822C4BC0091ADB8 /* PresentationTimerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PresentationTimerViewController.swift; sourceTree = "<group>"; };
 		3EA9809A1157451300526A21 /* 1bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = 1bell.wav; sourceTree = "<group>"; };
@@ -114,6 +120,9 @@
 				3E9E88432822AD670091ADB8 /* TimerModel.swift */,
 				3E46E73E2822D5F000AFE6CA /* TimePickerViewController.swift */,
 				3E9E884128229D7D0091ADB8 /* InfoVC.swift */,
+				3E5B5E722F00000100A1B2C3 /* BellSetVC.swift */,
+				3E5B5E712F00000100A1B2C3 /* SettingsVC.swift */,
+				3E5B5E702F00000100A1B2C3 /* BellSet.swift */,
 				3E46E7422822E83F00AFE6CA /* AppDelegate.swift */,
 				3E5CE0012EF0A00000AFE6CA /* SceneDelegate.swift */,
 			);
@@ -341,6 +350,9 @@
 				3E5CE0022EF0A00000AFE6CA /* SceneDelegate.swift in Sources */,
 				3E9E88442822AD670091ADB8 /* TimerModel.swift in Sources */,
 				3E9E884228229D7D0091ADB8 /* InfoVC.swift in Sources */,
+				3E5B5E822F00000100A1B2C3 /* BellSetVC.swift in Sources */,
+				3E5B5E812F00000100A1B2C3 /* SettingsVC.swift in Sources */,
+				3E5B5E802F00000100A1B2C3 /* BellSet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,7 +405,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5.0.0.0;
+				CURRENT_PROJECT_VERSION = 5.1.0.0;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
@@ -405,7 +417,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.0.0;
+				MARKETING_VERSION = 5.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -426,7 +438,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 5.0.0.0;
+				CURRENT_PROJECT_VERSION = 5.1.0.0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = PresentationTimer_Prefix.pch;
 				INFOPLIST_FILE = Info.plist;
@@ -436,7 +448,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.0.0;
+				MARKETING_VERSION = 5.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

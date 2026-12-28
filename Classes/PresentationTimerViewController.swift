@@ -33,17 +33,22 @@
 
 import UIKit
 
-class PresentationTimerViewController : UIViewController, TimePickerViewDelegate, TimerModelDelegate {
+class PresentationTimerViewController : UIViewController, TimerModelDelegate {
     @IBOutlet weak var timeLabel: UILabel?
     @IBOutlet weak var timeLabelTop: NSLayoutConstraint?
     @IBOutlet weak var timeLabelHeight: NSLayoutConstraint?
-    @IBOutlet weak var bell1Button: UIButton?
-    @IBOutlet weak var bell2Button: UIButton?
-    @IBOutlet weak var bell3Button: UIButton?
-
     @IBOutlet weak var bellButton: UIButton?
     @IBOutlet weak var startStopButton: CustomButton?
     @IBOutlet weak var resetButton: CustomButton?
+    @IBOutlet weak var settingsButton: UIButton?
+
+    // 設定ボタンの位置。横長の画面では右下、縦長の画面では右上
+    @IBOutlet var settingsBottom: NSLayoutConstraint?
+    @IBOutlet var settingsTrailing: NSLayoutConstraint?
+    private var settingsPortrait: [NSLayoutConstraint] = []
+
+    /// 使っているセットの名前とベルの時刻。押すと設定画面を開く
+    let summaryButton = UIButton(type: .system)
 
     var mTimer = TimerModel()
     var mIsCountDown = false
@@ -52,8 +57,6 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
     var mColor1 = UIColor(red: 1.0, green: 1.0, blue: 0.0, alpha: 1.0)
     var mColor2 = UIColor(red: 1.0, green: 0.2, blue: 0.8, alpha: 1.0)
     var mColor3 = UIColor(red: 1.0, green: 0.35, blue: 0.3, alpha: 1.0)
-
-    var mEditingItem: Int = -1
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
@@ -73,10 +76,20 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         resetButton?.setTitle(NSLocalizedString("Reset", comment: ""), systemImage: "arrow.counterclockwise",
                 color: UIColor(red: 0.45, green: 0.74, blue: 1.0, alpha: 1.0))
 
-        // ベルの時刻は、そのベルを過ぎた後の数字と同じ色にする
-        bell1Button?.setTitleColor(mColor1, for: .normal)
-        bell2Button?.setTitleColor(mColor2, for: .normal)
-        bell3Button?.setTitleColor(mColor3, for: .normal)
+        settingsButton?.setImage(UIImage(systemName: "gearshape",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 20)), for: .normal)
+        settingsButton?.accessibilityLabel = NSLocalizedString("Settings", comment: "")
+
+        if let button = settingsButton {
+            let safeArea = view.safeAreaLayoutGuide
+            settingsPortrait = [button.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: 8),
+                                button.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -8)]
+        }
+
+        summaryButton.titleLabel?.adjustsFontSizeToFitWidth = true
+        summaryButton.titleLabel?.minimumScaleFactor = 0.6
+        summaryButton.addTarget(self, action: #selector(showSettings), for: .touchUpInside)
+        view.addSubview(summaryButton)
 
         bellButton?.setImage(UIImage(named: "bell40")?.withRenderingMode(.alwaysOriginal), for: .normal)
 
@@ -91,35 +104,11 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        updateButtonTitle()
         updateTimeLabel()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-    }
-
-    /**
-     Update values of time buttons
-     */
-    func updateButtonTitle() {
-        for i in 0..<3 {
-            var button: UIButton?
-            switch i {
-            case 0:
-                button = bell1Button
-            case 1:
-                button = bell2Button
-            case 2:
-                button = bell3Button
-            default:
-                break
-            }
-            let time = mTimer.bellTime(i)
-            let timeText = TimerModel.timeText(time)
-            button?.setTitle(timeText, for: .normal)
-            button?.setTitle(timeText, for: .highlighted)
-        }
     }
 
     /**
@@ -159,29 +148,6 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
      */
     @IBAction func manualBell(_ sender: Any) {
         mTimer.manualBell()
-    }
-
-    /**
-     Called when time buttons are tapped
-     */
-    @IBAction func bellButtonTapped(_ sender: UIButton) {
-        if (sender === bell1Button) {
-            mEditingItem = 1;
-        } else if (sender === bell2Button) {
-            mEditingItem = 2;
-        } else {
-            mEditingItem = 3;
-        }
-        let sec = mTimer.bellTime(mEditingItem - 1)
-
-        let vc = TimePickerViewController()
-        vc.delegate = self
-        vc.seconds = sec
-        vc.isCountdownTarget = (mEditingItem == mTimer.countDownTarget)
-
-        let nv = UINavigationController(rootViewController: vc)
-        nv.modalPresentationStyle = .formSheet
-        present(nv, animated: true)
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -242,6 +208,18 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         layoutTimeLabel()
     }
 
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        let landscape = [settingsBottom, settingsTrailing].compactMap { $0 }
+        if (view.bounds.height > view.bounds.width) {
+            NSLayoutConstraint.deactivate(landscape)
+            NSLayoutConstraint.activate(settingsPortrait)
+        } else {
+            NSLayoutConstraint.deactivate(settingsPortrait)
+            NSLayoutConstraint.activate(landscape)
+        }
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         layoutTimeLabel()
@@ -265,19 +243,62 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         let scale = min(width / baseWidth, (bottom - safeTop) / base.capHeight)
         let font = base.withSize((base.pointSize * scale).rounded(.down))
 
-        // 数字の中心。縦に余裕がなければ、ボタンの上の中央にする
-        let isLarge = traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular
-        let center = min(safeTop + (isLarge ? 260 : 164), (safeTop + bottom) / 2)
+        let center = (safeTop + bottom) / 2
         let baseline = center + font.capHeight / 2
 
         label.attributedText = timeAttributedText(text, font: font, color: label.textColor)
         timeLabelHeight?.constant = ceil(font.lineHeight)
         timeLabelTop?.constant = baseline - font.ascender - safeTop
 
-        // ウィンドウが低く、ベル一覧が数字に重なる場合はベル一覧を隠す
-        if let bellList = bell1Button?.superview {
-            bellList.isHidden = bellList.convert(bellList.bounds, to: view).minY < baseline + 8
+        layoutSummary(top: baseline, bottom: bottom)
+    }
+
+    /// 数字とボタンの間に、使っているセットの名前とベルの時刻を置く。場所がなければ隠す
+    private func layoutSummary(top: CGFloat, bottom: CGFloat) {
+        let isLarge = traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular
+        let height: CGFloat = isLarge ? 60 : 40
+        let gap = bottom - top
+        summaryButton.isHidden = !mTimer.showsBellTimes || gap < height
+        if (summaryButton.isHidden) {
+            return
         }
+
+        summaryButton.frame = CGRect(x: view.safeAreaInsets.left + 12, y: top + min((gap - height) / 2, height * 0.6),
+                width: view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right - 24, height: height)
+
+        let title = summaryText(width: summaryButton.bounds.width, scale: isLarge ? 1.5 : 1)
+        if (summaryButton.attributedTitle(for: .normal) != title) {
+            summaryButton.setAttributedTitle(title, for: .normal)
+        }
+    }
+
+    private func summaryText(width: CGFloat, scale: CGFloat) -> NSAttributedString {
+        let sets = mTimer.bellSets
+        // セットが 1 つだけなら、名前は出さない
+        var name = sets.count > 1 ? sets[mTimer.currentSet].name : ""
+
+        // ベルの時刻は、そのベルを過ぎた後の数字と同じ色にする
+        let times = NSMutableAttributedString()
+        for (time, color) in zip(sets[mTimer.currentSet].times, [mColor1, mColor2, mColor3]) {
+            times.append(NSAttributedString(string: (times.length > 0 ? "   " : "") + TimerModel.timeText(time), attributes: [
+                .font: UIFont.monospacedDigitSystemFont(ofSize: 20 * scale, weight: .semibold), .foregroundColor: color]))
+        }
+
+        func nameText(_ text: String) -> NSAttributedString {
+            NSAttributedString(string: text.isEmpty ? "" : text + "   ", attributes: [
+                .font: UIFont.systemFont(ofSize: 17 * scale), .foregroundColor: UIColor.lightGray])
+        }
+
+        // 時刻が欠けないよう、長い名前は途中で切る
+        var label = nameText(name)
+        while (!name.isEmpty && (label.size().width + times.size().width) * 0.8 > width) {
+            name.removeLast()
+            label = nameText(name.isEmpty ? "" : name + "…")
+        }
+
+        let result = NSMutableAttributedString(attributedString: label)
+        result.append(times)
+        return result
     }
 
     /// コロンを数字の上下中央にそろえた時刻の文字列を作る
@@ -309,25 +330,13 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         return CTFontGetBoundingRectsForGlyphs(font, .default, &glyphs, nil, glyphs.count)
     }
 
-    @IBAction func showHelp(_ sender: Any) {
-        let vc = InfoVC()
+    @IBAction func showSettings(_ sender: Any) {
+        let vc = SettingsVC(timer: mTimer) { [weak self] in
+            self?.updateTimeLabel()
+        }
         let nv = UINavigationController(rootViewController: vc)
         nv.modalPresentationStyle = .formSheet
         present(nv, animated: true)
-    }
-
-    // MARK: TimePickerViewDelegate
-
-    func timePickerViewSetTime(_ seconds: Int) {
-        mTimer.setBellTime(seconds, index: mEditingItem - 1)
-        mTimer.saveDefaults()
-        updateButtonTitle()
-    }
-
-    func timePickerViewSetCountdownTarget() {
-        mTimer.countDownTarget = mEditingItem
-        mTimer.saveDefaults()
-        updateTimeLabel()
     }
 
     // MARK: Suspend support
