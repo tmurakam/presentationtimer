@@ -110,13 +110,18 @@ final class LayoutTests: XCTestCase {
         }
     }
 
-    /// ボタンの文字とアイコンが、動作中・停止中ともボタンの幅に収まること
+    /// 動作中・停止中とも、文字とアイコンがボタンに収まり、ボタンが時刻の数字に重ならないこと
     func testMainButtonsFitTheirContents() throws {
         let sizes: [(CGFloat, CGFloat, UIUserInterfaceSizeClass, UIUserInterfaceSizeClass)] = [
             (820, 1180, .regular, .regular), (402, 874, .compact, .regular),
-            (320, 568, .compact, .regular), (874, 402, .compact, .compact)]
+            (320, 568, .compact, .regular), (700, 900, .regular, .regular),
+            (874, 402, .compact, .compact), (667, 375, .compact, .compact), (568, 320, .compact, .compact)]
         for (width, height, horizontal, vertical) in sizes {
             let vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
+            if (width == 874) {
+                // ホームボタンのない iPhone の横向きは、左右と下に余白がある
+                vc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 62, bottom: 20, right: 62)
+            }
             try show(vc, width, height, horizontal, vertical)
             let start = try XCTUnwrap(vc.startStopButton)
             let reset = try XCTUnwrap(vc.resetButton)
@@ -146,6 +151,14 @@ final class LayoutTests: XCTestCase {
             }
             XCTAssertTrue(vc.view.bounds.contains(button.convert(button.bounds, to: vc.view)), name)
         }
+
+        // 情報ボタンと時刻の数字に重ならないこと
+        let info = try XCTUnwrap(vc.view.subviews.first { $0 is UIButton && !($0 is CustomButton) })
+        XCTAssertFalse(info.frame.intersects(try XCTUnwrap(vc.resetButton).frame), name)
+        let label = try XCTUnwrap(vc.timeLabel), font = try XCTUnwrap(label.font), top = try XCTUnwrap(vc.bellButton).frame.minY
+        let textWidth = (try XCTUnwrap(label.text) as NSString).size(withAttributes: [.font: font]).width
+        let digitsBottom = label.frame.midY + font.capHeight * min(1, label.bounds.width / textWidth) / 2
+        XCTAssertLessThanOrEqual(digitsBottom, top, name)
         attach(vc.view, name)
     }
 

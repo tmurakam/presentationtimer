@@ -163,12 +163,13 @@
                 <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="21" customClass="CustomButton" customModule="PresentationTimer" customModuleProvider="target">
                     <rect key="frame" x="352" y="319" width="140" height="42"/>
                     <constraints>
-                        <constraint firstAttribute="height" constant="42" id="0p8-jN-RAM">
-                            <variation key="heightClass=regular-widthClass=regular" constant="48"/>
+                        <constraint firstAttribute="height" constant="52" id="0p8-jN-RAM">
+                            <variation key="heightClass=compact" constant="46"/>
+                            <variation key="heightClass=regular-widthClass=regular" constant="60"/>
                         </constraint>
-                        <constraint firstAttribute="width" constant="98" id="VXB-qu-yCm">
-                            <variation key="heightClass=compact" constant="140"/>
-                            <variation key="heightClass=regular-widthClass=regular" constant="200"/>
+                        <constraint firstAttribute="width" priority="750" constant="112" id="VXB-qu-yCm">
+                            <variation key="heightClass=compact" constant="160"/>
+                            <variation key="heightClass=regular-widthClass=regular" constant="220"/>
                         </constraint>
                     </constraints>
                     <state key="normal" image="bell40"/>
@@ -182,6 +183,10 @@
             <constraints>
                 <constraint firstItem="8" firstAttribute="top" secondItem="ceB-rn-cWs" secondAttribute="top" constant="-16" id="0AH-dI-xhe">
                     <variation key="heightClass=regular-widthClass=regular" constant="-40"/>
+                </constraint>
+                <constraint firstItem="22" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ceB-rn-cWs" secondAttribute="leading" constant="5" id="Bt1-Ld-Min"/>
+                <constraint firstItem="25" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="23" secondAttribute="trailing" constant="-100" id="Bt2-Tr-Inf">
+                    <variation key="heightClass=compact" constant="8"/>
                 </constraint>
                 <constraint firstItem="21" firstAttribute="height" secondItem="22" secondAttribute="height" id="0s1-MW-aYh"/>
                 <constraint firstItem="21" firstAttribute="top" secondItem="bZG-52-tVT" secondAttribute="bottom" constant="60" id="4eb-6g-aaH">
