@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import PresentationTimer
 
@@ -144,6 +145,41 @@ final class TimerModelTests: XCTestCase {
         now += 60
         model.appResumed()
         XCTAssertEqual(model.currentTime, 0)
+        XCTAssertEqual(bells.flatMap { $0.scheduledDelays }, [])
+    }
+
+    // MARK: 音の中断
+
+    private func postInterruption(_ type: AVAudioSession.InterruptionType) {
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                userInfo: [AVAudioSessionInterruptionTypeKey: type.rawValue])
+    }
+
+    func testRemainingBellsAreRescheduledAfterInterruption() {
+        model.startTimer()
+        model.appSuspended()
+        now += 5
+        postInterruption(.began)
+        now += 10 // 15 秒。1 つ目のベルは中断中に過ぎた
+        postInterruption(.ended)
+        XCTAssertEqual(bells.map { $0.scheduledDelays }, [[10], [20, 5], [30, 15]])
+        XCTAssertEqual(bells.map { $0.stopCount }, [1, 1, 1], "中断前の予約は取り消す")
+        XCTAssertEqual(playCounts, [0, 0, 0])
+    }
+
+    func testInterruptionInForegroundDoesNotScheduleBells() {
+        model.startTimer()
+        advance(5)
+        postInterruption(.began)
+        postInterruption(.ended)
+        XCTAssertEqual(bells.flatMap { $0.scheduledDelays }, [])
+        advance(5)
+        XCTAssertEqual(playCounts, [1, 0, 0])
+    }
+
+    func testInterruptionWhileStoppedDoesNothing() {
+        model.appSuspended()
+        postInterruption(.ended)
         XCTAssertEqual(bells.flatMap { $0.scheduledDelays }, [])
     }
 
