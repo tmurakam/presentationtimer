@@ -1,38 +1,37 @@
 import UIKit
 
+/// 明るいグレーのカプセル型ボタン
+final class CustomButton: UIButton {
+    override func awakeFromNib() {
+        super.awakeFromNib()
 
-@IBDesignable final class CustomButton: UIButton {
-    @IBInspectable override var backgroundColor: UIColor? {
-        get {
-            _backgroundColor
+        var config = UIButton.Configuration.filled()
+        config.cornerStyle = .capsule
+        config.imagePadding = 5
+        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
+        config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+        configuration = config
+
+        // 押せないときに iOS が独自の色に変えないよう、baseBackgroundColor などではなく直接指定する
+        configurationUpdateHandler = { button in
+            let foreground = UIColor(white: 0, alpha: button.isEnabled ? 1 : 0.4)
+            let background: CGFloat = !button.isEnabled ? 0.4 : button.isHighlighted ? 0.6 : 0.8
+
+            button.configuration?.background.backgroundColor = UIColor(white: background, alpha: 1)
+            button.configuration?.background.backgroundColorTransformer = UIConfigurationColorTransformer { $0 }
+            button.configuration?.imageColorTransformer = UIConfigurationColorTransformer { _ in foreground }
+            button.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var attributes = attributes
+                attributes.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+                attributes.foregroundColor = foreground
+                return attributes
+            }
         }
-        set(x) {
-            _backgroundColor = x
-        }
     }
 
-    @IBInspectable var cornerRadius: Float = 0.0
-
-    private var _backgroundColor: UIColor?
-
-    required init?(coder aDecoder: NSCoder) {
-        super.init(coder: aDecoder)
-        initParam()
-    }
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        initParam()
-    }
-
-    private func initParam() {
-        backgroundColor = UIColor(red: 0.9, green: 0.9, blue: 0.9, alpha: 1.0)
-        cornerRadius = 7.5
-    }
-
-    override func draw(_ rect: CGRect) {
-        layer.backgroundColor = (_backgroundColor ?? UIColor.white).cgColor
-        layer.cornerRadius = CGFloat(cornerRadius)
-        super.draw(rect)
+    /// タイトルと、その左に表示する SF Symbols のアイコンを設定する
+    func setTitle(_ title: String, systemImage: String) {
+        setTitle(title, for: .normal)
+        setImage(UIImage(systemName: systemImage), for: .normal)
     }
 }
