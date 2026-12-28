@@ -43,6 +43,7 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
 - 経過時間は `TimerModel` が開始時刻との差で計算する (時計合わせの影響を受けず、スリープ中も進む `CLOCK_MONOTONIC_RAW` を使用。`CLOCK_MONOTONIC` は時計合わせの影響を受けうる)。`Timer` は表示更新とベル判定のきっかけにすぎないので、回数を数えて時間を計らない。
 - バックグラウンド中は `TimerModel` の定期処理を無視する。移行時に残りのベルを `AVAudioPlayer.play(atTime:)` で予約し、復帰時にまだ鳴っていない予約を取り消す。ここを変えたら、バックグラウンド中のベル、復帰後の経過時間、ベルの二重鳴りを確認する。
 - 音はほかのアプリと同時に鳴らす設定 (`.mixWithOthers`)。外すと、ほかのアプリの再生で予約済みのベルが止まる。電話などの中断後は残りのベルを予約し直す。ここを変えたら、バックグラウンド中に動画再生と電話を実機で試す。
+- Other Linker Flags の `-ObjC` は外さない。外すと、エラーも警告もなく Firebase Analytics が起動しなくなる。
 - 画面の文字列を追加・変更したら、`Base.lproj` と `ja.lproj` の両方を更新する。
 
 ### ベルの動作確認
