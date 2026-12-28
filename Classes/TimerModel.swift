@@ -68,15 +68,12 @@ class TimerInfo {
     }
 
     /**
-     ベル停止
+     ベル停止 (予約も取り消す)
      */
     func stopBell() {
-        if let b = soundBell {
-            if (b.isPlaying) {
-                b.stop()
-                b.currentTime = 0
-            }
-        }
+        // 音の中断後は isPlaying が false でも途中の位置で止まっているので、常に先頭へ戻す
+        soundBell?.stop()
+        soundBell?.currentTime = 0
     }
 }
 
@@ -126,6 +123,8 @@ class TimerModel: NSObject {
     private var mLastPlayBell: Int = -1
 
     private let mDefaults: UserDefaults
+
+    private var mInterruptionObserver: NSObjectProtocol?
 
     /** 経過時間 */
     private var elapsedTime: TimeInterval {
@@ -179,6 +178,20 @@ class TimerModel: NSObject {
         if (countDownTarget == 0) {
             countDownTarget = 2
         }
+
+        mInterruptionObserver = NotificationCenter.default.addObserver(
+                forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] notification in
+            let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            if (type == AVAudioSession.InterruptionType.ended.rawValue) {
+                self?.audioInterruptionEnded()
+            }
+        }
+    }
+
+    deinit {
+        if let observer = mInterruptionObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     /** バックグランドで音がなるようにする */
@@ -186,7 +199,8 @@ class TimerModel: NSObject {
         let session = AVAudioSession.sharedInstance()
         do {
             if (enable) {
-                try? session.setCategory(.playback)
+                // ほかのアプリの音を止めず、ほかのアプリの再生で予約済みのベルが止まらないようにする
+                try? session.setCategory(.playback, options: .mixWithOthers)
                 try? session.setActive(true)
             } else {
                 try? session.setActive(false)
@@ -364,12 +378,33 @@ class TimerModel: NSObject {
         }
 
         // バックグランドで再生を行わせる
+        scheduleRemainingBells()
+    }
+
+    /** まだ鳴っていないベルの再生を予約する */
+    private func scheduleRemainingBells() {
         let elapsed = elapsedTime
         for ti in mTimerInfo {
             let delay = TimeInterval(ti.bellTime) - elapsed
             if (delay > 0) {
                 ti.playBell(delay: delay)
             }
+        }
+    }
+
+    /**
+     電話などによる音の中断が終わったときの処理
+     */
+    func audioInterruptionEnded() {
+        if (mTimer == nil) {
+            return // do nothing
+        }
+        setBackgroundAudioEnable(enable: true)
+
+        // 中断で止まった予約をやり直す。中断中に過ぎたベルは鳴らさない
+        if (mIsInBackground) {
+            mTimerInfo.forEach { $0.stopBell() }
+            scheduleRemainingBells()
         }
     }
 
@@ -382,6 +417,9 @@ class TimerModel: NSObject {
         if (mTimer == nil) {
             return // do nothing
         }
+
+        // 音の中断が終わった通知を受け取れていない場合に備える
+        setBackgroundAudioEnable(enable: true)
 
         // まだ鳴っていないベルの予約を取り消す。鳴っている途中のベルは止めない
         let now = currentTime
