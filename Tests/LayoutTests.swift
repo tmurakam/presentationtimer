@@ -69,6 +69,7 @@ final class LayoutTests: XCTestCase {
             let labelsBottom = try XCTUnwrap(root.subviews.compactMap { $0 as? UILabel }.map { $0.frame.maxY }.max())
             XCTAssertGreaterThanOrEqual(button.frame.minY, labelsBottom, "\(width)x\(height)")
             XCTAssertLessThanOrEqual(button.frame.maxY, root.bounds.maxY, "\(width)x\(height)")
+            attach(root, "info-\(Int(width))x\(Int(height))")
         }
     }
 
@@ -86,12 +87,7 @@ final class LayoutTests: XCTestCase {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
             try checkUnits(vc, "\(from) -> \(to)")
 
-            let shot = XCTAttachment(image: UIGraphicsImageRenderer(bounds: vc.view.bounds).image { _ in
-                vc.view.drawHierarchy(in: vc.view.bounds, afterScreenUpdates: true)
-            })
-            shot.name = "picker-\(Int(from))-\(Int(to))"
-            shot.lifetime = .keepAlways
-            add(shot)
+            attach(vc.view, "picker-\(Int(from))-\(Int(to))")
         }
     }
 
@@ -112,5 +108,53 @@ final class LayoutTests: XCTestCase {
             XCTAssertLessThan(gap, 40, "\(message) \(title)")
             XCTAssertLessThanOrEqual(unit.frame.minX + unit.intrinsicContentSize.width, picker.bounds.maxX, "\(message) \(title)")
         }
+    }
+
+    /// ボタンの文字とアイコンが、動作中・停止中ともボタンの幅に収まること
+    func testMainButtonsFitTheirContents() throws {
+        let sizes: [(CGFloat, CGFloat, UIUserInterfaceSizeClass, UIUserInterfaceSizeClass)] = [
+            (820, 1180, .regular, .regular), (402, 874, .compact, .regular),
+            (320, 568, .compact, .regular), (874, 402, .compact, .compact)]
+        for (width, height, horizontal, vertical) in sizes {
+            let vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
+            try show(vc, width, height, horizontal, vertical)
+            let start = try XCTUnwrap(vc.startStopButton)
+            let reset = try XCTUnwrap(vc.resetButton)
+
+            try checkMainButtons(vc, "stopped-\(Int(width))x\(Int(height))")
+            XCTAssertTrue(reset.isEnabled)
+            let startTitle = start.title(for: .normal)
+
+            vc.startStopTimer(self)
+            try checkMainButtons(vc, "running-\(Int(width))x\(Int(height))")
+            XCTAssertFalse(reset.isEnabled)
+            XCTAssertNotEqual(start.title(for: .normal), startTitle)
+
+            vc.startStopTimer(self)
+            XCTAssertTrue(reset.isEnabled)
+            XCTAssertEqual(start.title(for: .normal), startTitle)
+        }
+    }
+
+    private func checkMainButtons(_ vc: PresentationTimerViewController, _ name: String) throws {
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
+        vc.view.layoutIfNeeded()
+        for button in try [XCTUnwrap(vc.startStopButton), XCTUnwrap(vc.bellButton), XCTUnwrap(vc.resetButton)] {
+            XCTAssertLessThanOrEqual(button.intrinsicContentSize.width, button.bounds.width, name)
+            for content in [button.imageView, button.titleLabel].compactMap({ $0 }) where !content.bounds.isEmpty {
+                XCTAssertTrue(button.bounds.contains(content.convert(content.bounds, to: button)), name)
+            }
+            XCTAssertTrue(vc.view.bounds.contains(button.convert(button.bounds, to: vc.view)), name)
+        }
+        attach(vc.view, name)
+    }
+
+    private func attach(_ view: UIView, _ name: String) {
+        let shot = XCTAttachment(image: UIGraphicsImageRenderer(bounds: view.bounds).image { _ in
+            view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+        })
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 }

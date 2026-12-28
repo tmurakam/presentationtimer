@@ -40,8 +40,8 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
     @IBOutlet weak var bell3Button: UIButton?
 
     @IBOutlet weak var bellButton: UIButton?
-    @IBOutlet weak var startStopButton: UIButton?
-    @IBOutlet weak var resetButton: UIButton?
+    @IBOutlet weak var startStopButton: CustomButton?
+    @IBOutlet weak var resetButton: CustomButton?
 
     var mTimer = TimerModel()
     var mIsCountDown = false
@@ -67,14 +67,14 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
 
         mTimer.delegate = self;
 
-        let start = NSLocalizedString("Start", comment: "")
-        startStopButton?.setTitle(start, for: .normal)
-        startStopButton?.setTitle(start, for: .highlighted)
+        updateStartStopButton()
+        resetButton?.setTitle(NSLocalizedString("Reset", comment: ""), systemImage: "arrow.counterclockwise")
 
-        let reset = NSLocalizedString("Reset", comment: "")
-        resetButton?.setTitle(reset, for: .normal)
-        resetButton?.setTitle(reset, for: .highlighted)
-        resetButton?.setTitle(reset, for: .disabled)
+        // ベルの写真 (40pt) は、カプセルの中に余白ができる大きさに縮める
+        if let bell = UIImage(named: "bell40"), let image = bell.cgImage {
+            let scaled = UIImage(cgImage: image, scale: CGFloat(image.height) / 34, orientation: bell.imageOrientation)
+            bellButton?.setImage(scaled.withRenderingMode(.alwaysOriginal), for: .normal)
+        }
 
         // timeLabel に対するタッチイベントを有効にする。
         // タッチイベントは touchesBegan で取る
@@ -83,18 +83,7 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
 
         // timeLabel: フォントサイズを over 300 に設定する
         timeLabel?.font = UIFont(name: "Helvetica", size: 500)
-
-        //[self setButtonBorder:bellButton];
-        //[self setButtonBorder:startStopButton];
-        //[self setButtonBorder:resetButton];
     }
-
-    /*
-    - (void)setButtonBorder:(UIButton *)button {
-        //button.layer.backgroundColor = [UIColor colorWithRed:0.9f green:0.9f blue:0.9f alpha:1.0f].CGColor;
-        //button.layer.cornerRadius = 7.5f;
-    }
-    */
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -133,20 +122,22 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
      Start or stop timer (toggle)
      */
     @IBAction func startStopTimer(_ sender: Any) {
-        var newTitle = ""
         if (!mTimer.timerRunning) {
-            // start timer
             mTimer.startTimer()
-            newTitle = NSLocalizedString("Pause", comment: "")
-            resetButton?.isEnabled = false
         } else {
-            // stop timer
             mTimer.stopTimer()
-            newTitle = NSLocalizedString("Start", comment: "");
-            resetButton?.isEnabled = true
         }
-        startStopButton?.setTitle(newTitle, for: .normal)
-        startStopButton?.setTitle(newTitle, for: .highlighted)
+        updateStartStopButton()
+    }
+
+    /// 動作中かどうかに合わせて、開始・一時停止ボタンとリセットボタンを更新する
+    private func updateStartStopButton() {
+        if (mTimer.timerRunning) {
+            startStopButton?.setTitle(NSLocalizedString("Pause", comment: ""), systemImage: "pause.fill")
+        } else {
+            startStopButton?.setTitle(NSLocalizedString("Start", comment: ""), systemImage: "play.fill")
+        }
+        resetButton?.isEnabled = !mTimer.timerRunning
     }
 
     /**

@@ -50,29 +50,14 @@
                 <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell80" translatesAutoresizingMaskIntoConstraints="NO" id="3">
                     <rect key="frame" x="147.5" y="120" width="80" height="80"/>
                 </imageView>
-                <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="9" customClass="CustomButton">
+                <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="9" customClass="CustomButton" customModule="PresentationTimer" customModuleProvider="target">
                     <rect key="frame" x="67.5" y="582" width="240" height="37"/>
                     <constraints>
                         <constraint firstAttribute="height" constant="37" id="4F8-9w-uUC"/>
                         <constraint firstAttribute="width" constant="240" id="7Z6-mT-qtt"/>
                     </constraints>
                     <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
-                    <state key="normal" title="Go to support site">
-                        <color key="titleShadowColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                    </state>
-                    <state key="disabled" title="Go to support site"/>
-                    <state key="selected" title="Go to support site"/>
-                    <state key="highlighted" title="Go to support site">
-                        <color key="titleColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                    </state>
-                    <userDefinedRuntimeAttributes>
-                        <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
-                            <real key="value" value="7.5"/>
-                        </userDefinedRuntimeAttribute>
-                        <userDefinedRuntimeAttribute type="color" keyPath="backgroundColor">
-                            <color key="value" white="1" alpha="1" colorSpace="calibratedWhite"/>
-                        </userDefinedRuntimeAttribute>
-                    </userDefinedRuntimeAttributes>
+                    <state key="normal" title="Go to support site"/>
                     <connections>
                         <action selector="webButtonTapped" destination="-1" eventType="touchUpInside" id="10"/>
                     </connections>
