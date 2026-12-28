@@ -10,11 +10,11 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="PresentationTimerViewController">
             <connections>
-                <outlet property="bell1Button" destination="36" id="55"/>
-                <outlet property="bell2Button" destination="37" id="56"/>
-                <outlet property="bell3Button" destination="38" id="57"/>
                 <outlet property="bellButton" destination="21" id="pXS-nK-2RE"/>
                 <outlet property="resetButton" destination="23" id="59"/>
+                <outlet property="settingsBottom" destination="SGM-mN-MuM" id="Set-Bm-Out"/>
+                <outlet property="settingsTrailing" destination="IZ9-wC-Gmq" id="Set-Tr-Out"/>
+                <outlet property="settingsButton" destination="25" id="Set-Bt-Out"/>
                 <outlet property="startStopButton" destination="22" id="58"/>
                 <outlet property="timeLabel" destination="8" id="54"/>
                 <outlet property="timeLabelHeight" destination="6O8-00-jpv" id="Tl1-Ou-Hgt"/>
@@ -36,8 +36,12 @@
                     <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                     <nil key="highlightedColor"/>
                 </label>
-                <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="infoLight" showsTouchWhenHighlighted="YES" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="25">
-                    <rect key="frame" x="808" y="336" width="21" height="21"/>
+                <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="25">
+                    <rect key="frame" x="796.5" y="331.5" width="44" height="30"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="44" id="Set-Bt-Wid"/>
+                        <constraint firstAttribute="height" constant="30" id="Set-Bt-Hgt"/>
+                    </constraints>
                     <color key="tintColor" white="0.60" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                     <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
                     <state key="normal">
@@ -48,98 +52,9 @@
                         <color key="titleColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                     </state>
                     <connections>
-                        <action selector="showHelp:" destination="-1" eventType="touchUpInside" id="66"/>
+                        <action selector="showSettings:" destination="-1" eventType="touchUpInside" id="66"/>
                     </connections>
                 </button>
-                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="bZG-52-tVT">
-                    <rect key="frame" x="312" y="-809" width="220" height="128"/>
-                    <subviews>
-                        <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell28" translatesAutoresizingMaskIntoConstraints="NO" id="69">
-                            <rect key="frame" x="48" y="0.0" width="28" height="28"/>
-                        </imageView>
-                        <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="36">
-                            <rect key="frame" x="137" y="0.0" width="39" height="30"/>
-                            <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
-                            <state key="normal" title="10:00">
-                                <color key="titleShadowColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </state>
-                            <state key="disabled" title="10:00"/>
-                            <state key="selected" title="10:00"/>
-                            <state key="highlighted" title="10:00">
-                                <color key="titleColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </state>
-                            <connections>
-                                <action selector="bellButtonTapped:" destination="-1" eventType="touchUpInside" id="63"/>
-                            </connections>
-                        </button>
-                        <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell28" translatesAutoresizingMaskIntoConstraints="NO" id="70">
-                            <rect key="frame" x="32" y="36" width="28" height="28"/>
-                        </imageView>
-                        <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell28" translatesAutoresizingMaskIntoConstraints="NO" id="72">
-                            <rect key="frame" x="64" y="36" width="28" height="28"/>
-                        </imageView>
-                        <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="37">
-                            <rect key="frame" x="137" y="36" width="39" height="30"/>
-                            <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
-                            <state key="normal" title="15:00">
-                                <color key="titleShadowColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </state>
-                            <state key="disabled" title="15:00"/>
-                            <state key="selected" title="15:00"/>
-                            <state key="highlighted" title="15:00">
-                                <color key="titleColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </state>
-                            <connections>
-                                <action selector="bellButtonTapped:" destination="-1" eventType="touchUpInside" id="64"/>
-                            </connections>
-                        </button>
-                        <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell28" translatesAutoresizingMaskIntoConstraints="NO" id="71">
-                            <rect key="frame" x="16" y="72" width="28" height="28"/>
-                        </imageView>
-                        <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell28" translatesAutoresizingMaskIntoConstraints="NO" id="73">
-                            <rect key="frame" x="48" y="72" width="28" height="28"/>
-                        </imageView>
-                        <imageView opaque="NO" clearsContextBeforeDrawing="NO" userInteractionEnabled="NO" contentMode="center" image="bell28" translatesAutoresizingMaskIntoConstraints="NO" id="74">
-                            <rect key="frame" x="80" y="72" width="28" height="28"/>
-                        </imageView>
-                        <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="38">
-                            <rect key="frame" x="137" y="72" width="39" height="30"/>
-                            <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
-                            <state key="normal" title="20:00">
-                                <color key="titleShadowColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </state>
-                            <state key="highlighted">
-                                <color key="titleColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </state>
-                            <connections>
-                                <action selector="bellButtonTapped:" destination="-1" eventType="touchUpInside" id="65"/>
-                            </connections>
-                        </button>
-                    </subviews>
-                    <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                    <constraints>
-                        <constraint firstAttribute="trailing" secondItem="36" secondAttribute="trailing" constant="44" id="5yw-og-oi0"/>
-                        <constraint firstItem="69" firstAttribute="leading" secondItem="bZG-52-tVT" secondAttribute="leading" constant="48" id="6rX-W6-TGP"/>
-                        <constraint firstItem="69" firstAttribute="top" secondItem="bZG-52-tVT" secondAttribute="top" id="9JV-BE-fJQ"/>
-                        <constraint firstItem="71" firstAttribute="leading" secondItem="bZG-52-tVT" secondAttribute="leading" constant="16" id="Apr-MF-eig"/>
-                        <constraint firstItem="71" firstAttribute="top" secondItem="70" secondAttribute="bottom" constant="8" id="FHU-v7-Ocf"/>
-                        <constraint firstItem="74" firstAttribute="top" secondItem="72" secondAttribute="bottom" constant="8" id="Ffb-PL-V7l"/>
-                        <constraint firstItem="37" firstAttribute="top" secondItem="36" secondAttribute="bottom" constant="6" id="HXC-pA-dHK"/>
-                        <constraint firstItem="72" firstAttribute="leading" secondItem="70" secondAttribute="trailing" constant="4" id="KIx-kV-qjn"/>
-                        <constraint firstItem="70" firstAttribute="leading" secondItem="bZG-52-tVT" secondAttribute="leading" constant="32" id="Pag-vL-Pkh"/>
-                        <constraint firstItem="70" firstAttribute="top" secondItem="69" secondAttribute="bottom" constant="8" id="U65-Ec-ze8"/>
-                        <constraint firstAttribute="height" constant="128" id="UCk-Z9-B5g"/>
-                        <constraint firstItem="37" firstAttribute="leading" secondItem="36" secondAttribute="leading" id="Ybo-Fv-1n5"/>
-                        <constraint firstItem="73" firstAttribute="leading" secondItem="71" secondAttribute="trailing" constant="4" id="ZZj-2l-eHd"/>
-                        <constraint firstItem="73" firstAttribute="top" secondItem="72" secondAttribute="bottom" constant="8" id="Zry-Wd-D4V"/>
-                        <constraint firstItem="38" firstAttribute="top" secondItem="37" secondAttribute="bottom" constant="6" id="hlX-zg-WxP"/>
-                        <constraint firstItem="36" firstAttribute="top" secondItem="bZG-52-tVT" secondAttribute="top" id="jYR-oZ-sDZ"/>
-                        <constraint firstAttribute="width" constant="220" id="m8R-z7-SDq"/>
-                        <constraint firstItem="72" firstAttribute="top" secondItem="69" secondAttribute="bottom" constant="8" id="oLc-oS-hmG"/>
-                        <constraint firstItem="74" firstAttribute="leading" secondItem="73" secondAttribute="trailing" constant="4" id="ofy-Db-ys2"/>
-                        <constraint firstItem="38" firstAttribute="leading" secondItem="37" secondAttribute="leading" id="qcR-rh-wc3"/>
-                    </constraints>
-                </view>
                 <button opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="23" customClass="CustomButton" customModule="PresentationTimer" customModuleProvider="target">
                     <rect key="frame" x="516" y="319" width="140" height="42"/>
                     <fontDescription key="fontDescription" name="Helvetica-Bold" family="Helvetica" pointSize="15"/>
@@ -180,19 +95,15 @@
                 <constraint firstItem="8" firstAttribute="top" secondItem="ceB-rn-cWs" secondAttribute="top" constant="-16" id="0AH-dI-xhe"/>
                 <constraint firstItem="22" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ceB-rn-cWs" secondAttribute="leading" constant="5" id="Bt1-Ld-Min"/>
                 <constraint firstItem="25" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="23" secondAttribute="trailing" constant="-100" id="Bt2-Tr-Inf">
-                    <variation key="heightClass=compact" constant="8"/>
+                    <variation key="heightClass=compact" constant="0.0"/>
                 </constraint>
                 <constraint firstItem="21" firstAttribute="height" secondItem="22" secondAttribute="height" id="0s1-MW-aYh"/>
-                <constraint firstItem="21" firstAttribute="top" secondItem="bZG-52-tVT" secondAttribute="bottom" constant="60" id="4eb-6g-aaH">
-                    <variation key="heightClass=compact" constant="1000"/>
-                    <variation key="heightClass=regular-widthClass=regular" constant="20"/>
-                </constraint>
                 <constraint firstItem="23" firstAttribute="width" secondItem="21" secondAttribute="width" id="8IG-L3-eUL"/>
                 <constraint firstItem="8" firstAttribute="leading" secondItem="ceB-rn-cWs" secondAttribute="leading" id="CK5-3H-D6s"/>
-                <constraint firstAttribute="trailing" secondItem="25" secondAttribute="trailing" constant="15" id="IZ9-wC-Gmq"/>
+                <constraint firstAttribute="trailing" secondItem="25" secondAttribute="trailing" constant="3.5" id="IZ9-wC-Gmq"/>
                 <constraint firstItem="23" firstAttribute="centerY" secondItem="21" secondAttribute="centerY" id="JEL-iq-NBR"/>
                 <constraint firstItem="23" firstAttribute="height" secondItem="21" secondAttribute="height" id="MsO-mY-iiJ"/>
-                <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" secondItem="25" secondAttribute="bottom" constant="12" id="SGM-mN-MuM"/>
+                <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" secondItem="25" secondAttribute="bottom" constant="7.5" id="SGM-mN-MuM"/>
                 <constraint firstItem="21" firstAttribute="leading" secondItem="22" secondAttribute="trailing" constant="8" id="SyA-DH-vPt">
                     <variation key="heightClass=compact" constant="24"/>
                     <variation key="widthClass=regular" constant="48"/>
@@ -200,7 +111,6 @@
                 <constraint firstItem="21" firstAttribute="width" secondItem="22" secondAttribute="width" id="T9l-Kc-Kv6"/>
                 <constraint firstItem="21" firstAttribute="centerY" secondItem="22" secondAttribute="centerY" id="XWo-le-D0e"/>
                 <constraint firstItem="ceB-rn-cWs" firstAttribute="trailing" secondItem="8" secondAttribute="trailing" id="cZH-Yi-sSJ"/>
-                <constraint firstItem="bZG-52-tVT" firstAttribute="centerX" secondItem="6" secondAttribute="centerX" id="drJ-QM-gVM"/>
                 <constraint firstItem="21" firstAttribute="centerX" secondItem="6" secondAttribute="centerX" id="iOs-tf-VUu"/>
                 <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" secondItem="21" secondAttribute="bottom" constant="38" id="kbg-Xa-1Va">
                     <variation key="heightClass=compact" constant="8"/>
@@ -235,7 +145,6 @@
         </designable>
     </designables>
     <resources>
-        <image name="bell28" width="28" height="28"/>
         <image name="bell40" width="40" height="40"/>
     </resources>
 </document>

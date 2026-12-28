@@ -10,6 +10,23 @@
 "sec" = "秒";
 "Use as presentation end time" = "プレゼン終了時間として使用";
 
+"Settings" = "設定";
+"Bell Sets" = "ベルのセット";
+"Set %d" = "セット %d";
+"Use this set" = "このセットを使う";
+"Tap a circle to switch sets." = "丸を押すと、セットを切り替えられます。";
+"Add Set" = "セットを追加";
+"Edit Set" = "セットを編集";
+"Delete Set" = "セットを削除";
+"Cancel" = "キャンセル";
+"Name" = "名前";
+"Bell Times" = "ベルの時刻";
+"Bell %d" = "%d 回目";
+"Tap a flag to set the presentation end time." = "旗を押すと、プレゼン終了時間を変えられます。";
+"You can't switch sets while the timer is running." = "タイマーの動作中は、セットを切り替えられません。";
+"Display" = "表示";
+"Show bell times on the main screen" = "メイン画面にベルの時刻を表示";
+
 "Info" = "情報";
 "Presentation Timer" = "プレゼンタイマ";
 "Version %@" = "バージョン %@";
