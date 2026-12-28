@@ -137,7 +137,7 @@ class TimerModel: NSObject {
      時計合わせの影響を受けず、スリープ中も進む時計
      */
     static func monotonicTime() -> TimeInterval {
-        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / TimeInterval(NSEC_PER_SEC)
+        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / TimeInterval(NSEC_PER_SEC)
     }
 
     /**
