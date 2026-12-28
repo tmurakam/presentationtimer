@@ -4,6 +4,10 @@
 "Pause" = "一時停止";
 "Reset" = "リセット";
 
+"Set Time" = "ベルの時刻";
+"hour" = "時間";
+"min" = "分";
+"sec" = "秒";
 "Use as presentation end time" = "プレゼン終了時間として使用";
 
 "Info" = "情報";
