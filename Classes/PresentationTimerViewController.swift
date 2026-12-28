@@ -35,6 +35,8 @@ import UIKit
 
 class PresentationTimerViewController : UIViewController, TimePickerViewDelegate, TimerModelDelegate {
     @IBOutlet weak var timeLabel: UILabel?
+    @IBOutlet weak var timeLabelTop: NSLayoutConstraint?
+    @IBOutlet weak var timeLabelHeight: NSLayoutConstraint?
     @IBOutlet weak var bell1Button: UIButton?
     @IBOutlet weak var bell2Button: UIButton?
     @IBOutlet weak var bell3Button: UIButton?
@@ -78,8 +80,8 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         timeLabel?.isUserInteractionEnabled = true
         timeLabel?.tag = 100; // dummy tag
 
-        // timeLabel: フォントサイズを over 300 に設定する
-        timeLabel?.font = UIFont(name: "Helvetica", size: 500)
+        // 大きさは layoutTimeLabel で決める
+        timeLabel?.adjustsFontSizeToFitWidth = false
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -232,30 +234,74 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
 
         timeLabel?.textColor = col
 
-        updateBellListVisibility()
+        layoutTimeLabel()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        updateBellListVisibility()
+        layoutTimeLabel()
     }
 
     /**
-     ウィンドウが低く、ベル一覧が時刻の数字に重なる場合はベル一覧を隠す
+     時刻の数字を、横幅いっぱいで、かつボタンに重ならない最大の大きさにする。
+
+     UILabel の自動縮小は、数字の上下の余白も含めた高さで縮めてしまうため使わない
      */
-    private func updateBellListVisibility() {
-        guard let label = timeLabel, let font = label.font, let text = label.text,
-              let bellList = bell1Button?.superview else { return }
+    private func layoutTimeLabel() {
+        guard let label = timeLabel, let text = label.text, let button = bellButton,
+              let base = UIFont(name: "HelveticaNeue-Medium", size: 100) else { return }
 
-        // 数字は幅に合わせて縮小され、ラベルの中央に表示される
-        let textWidth = (text as NSString).size(withAttributes: [.font: font]).width
-        guard textWidth > 0 else { return }
-        let scale = min(1, label.bounds.width / textWidth)
-        let labelFrame = label.convert(label.bounds, to: view)
-        let digitsBottom = labelFrame.midY + font.capHeight * scale / 2
+        let safeTop = view.safeAreaInsets.top
+        let bottom = button.frame.minY - 4
+        let baseWidth = timeAttributedText(text, font: base, color: label.textColor).size().width
+        let width = view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right
+        guard baseWidth > 0, width > 0, bottom > safeTop else { return }
 
-        let margin: CGFloat = 8
-        bellList.isHidden = bellList.convert(bellList.bounds, to: view).minY < digitsBottom + margin
+        let scale = min(width / baseWidth, (bottom - safeTop) / base.capHeight)
+        let font = base.withSize((base.pointSize * scale).rounded(.down))
+
+        // 数字の中心。縦に余裕がなければ、ボタンの上の中央にする
+        let isLarge = traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular
+        let center = min(safeTop + (isLarge ? 260 : 164), (safeTop + bottom) / 2)
+        let baseline = center + font.capHeight / 2
+
+        label.attributedText = timeAttributedText(text, font: font, color: label.textColor)
+        timeLabelHeight?.constant = ceil(font.lineHeight)
+        timeLabelTop?.constant = baseline - font.ascender - safeTop
+
+        // ウィンドウが低く、ベル一覧が数字に重なる場合はベル一覧を隠す
+        if let bellList = bell1Button?.superview {
+            bellList.isHidden = bellList.convert(bellList.bounds, to: view).minY < baseline + 8
+        }
+    }
+
+    /// コロンを数字の上下中央にそろえた時刻の文字列を作る
+    private func timeAttributedText(_ text: String, font: UIFont, color: UIColor) -> NSAttributedString {
+        // コロンを上げても行の高さが変わらず、数字の位置が動かないようにする
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.minimumLineHeight = font.lineHeight
+        paragraph.maximumLineHeight = font.lineHeight
+
+        let result = NSMutableAttributedString(string: text,
+                attributes: [.font: font, .foregroundColor: color, .paragraphStyle: paragraph])
+
+        // Helvetica Neue の四角いコロンは目立ちすぎるので、点の丸いシステムフォントにする
+        let colonFont = UIFont.systemFont(ofSize: font.pointSize, weight: .medium)
+        let offset = glyphBounds("0", font).midY - glyphBounds(":", colonFont).midY
+
+        for (i, c) in text.utf16.enumerated() where c == UInt16(UInt8(ascii: ":")) {
+            result.addAttributes([.font: colonFont, .baselineOffset: offset], range: NSRange(location: i, length: 1))
+        }
+        return result
+    }
+
+    /// 文字の実際の形の範囲 (基準線が y = 0)
+    private func glyphBounds(_ character: Character, _ font: UIFont) -> CGRect {
+        var characters = Array(String(character).utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        CTFontGetGlyphsForCharacters(font, &characters, &glyphs, characters.count)
+        return CTFontGetBoundingRectsForGlyphs(font, .default, &glyphs, nil, glyphs.count)
     }
 
     @IBAction func showHelp(_ sender: Any) {

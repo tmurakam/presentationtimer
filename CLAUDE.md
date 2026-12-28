@@ -9,6 +9,7 @@ Android 版は別リポジトリ (presentationtimer-android)。
 
 - ほかの部品のために数字を縮めない。場所が足りないときは、ほかの部品を縮めるか隠す (例: 低いウィンドウではベル一覧を隠す)。
 - ボタンなどは、数字に重ねず、数字より目立たせない。
+- 数字の大きさと位置は `PresentationTimerViewController.layoutTimeLabel()` で計算する。`UILabel` の自動縮小は、余白のせいで横幅いっぱいになる前に縮むことがあるので使わない。
 
 ## ビルド
 
