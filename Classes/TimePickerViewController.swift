@@ -50,6 +50,14 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
 
     weak var delegate: TimePickerViewDelegate?
 
+    private let unitLabels: [UILabel] = ["hour", "min", "sec"].map { title in
+        let label = UILabel()
+        label.text = title
+        label.textColor = .white
+        return label
+    }
+    private var lastPickerWidth: CGFloat = 0
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
     }
@@ -68,6 +76,8 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
                 action: #selector(onCancel))
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self,
                 action: #selector(onDone))
+
+        unitLabels.forEach { mPickerView?.addSubview($0) }
 
         setupCountdownTargetButton()
         updateCountdownTargetButton()
@@ -102,21 +112,25 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
         }
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        //super.viewDidAppear(animated)
-        setupLabel(mPickerView!)
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        layoutUnitLabels()
     }
 
-    func setupLabel(_ picker: UIPickerView) {
-        let titles = ["hour", "min", "sec"]
-        let size = picker.frame.size
+    /// 単位のラベルを各列の数字に合わせて配置する (ウィンドウサイズの変更や回転にも追従する)
+    private func layoutUnitLabels() {
+        guard let picker = mPickerView else { return }
+        let size = picker.bounds.size
 
-        for i in 0..<3 {
-            let rect = CGRect(x: CGFloat(42 + (Double(size.width) / 3) * Double(i)), y: CGFloat(Double(size.height) / 2 - 15), width: 75, height: 30)
-            let label = UILabel(frame: rect)
-            label.text = titles[i];
-            label.textColor = UIColor.white
-            picker.addSubview(label)
+        for (i, label) in unitLabels.enumerated() {
+            label.frame = CGRect(x: 42 + size.width / 3 * CGFloat(i), y: size.height / 2 - 15, width: 75, height: 30)
+            picker.bringSubviewToFront(label)
+        }
+
+        // 数字の幅は画面の幅から決めているので、幅が変わったら作り直す (選択中の値は変わらない)
+        if (size.width != lastPickerWidth) {
+            lastPickerWidth = size.width
+            picker.reloadAllComponents()
         }
     }
 
