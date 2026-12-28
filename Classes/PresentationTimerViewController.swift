@@ -51,7 +51,7 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
     var mColor0 = UIColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 1.0)
     var mColor1 = UIColor(red: 1.0, green: 1.0, blue: 0.0, alpha: 1.0)
     var mColor2 = UIColor(red: 1.0, green: 0.2, blue: 0.8, alpha: 1.0)
-    var mColor3 = UIColor(red: 1.0, green: 0.0, blue: 0.0, alpha: 1.0)
+    var mColor3 = UIColor(red: 1.0, green: 0.35, blue: 0.3, alpha: 1.0)
 
     var mEditingItem: Int = -1
 
@@ -72,6 +72,11 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         updateStartStopButton()
         resetButton?.setTitle(NSLocalizedString("Reset", comment: ""), systemImage: "arrow.counterclockwise",
                 color: UIColor(red: 0.45, green: 0.74, blue: 1.0, alpha: 1.0))
+
+        // ベルの時刻は、そのベルを過ぎた後の数字と同じ色にする
+        bell1Button?.setTitleColor(mColor1, for: .normal)
+        bell2Button?.setTitleColor(mColor2, for: .normal)
+        bell3Button?.setTitleColor(mColor3, for: .normal)
 
         bellButton?.setImage(UIImage(named: "bell40")?.withRenderingMode(.alwaysOriginal), for: .normal)
 

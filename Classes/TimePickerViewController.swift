@@ -52,7 +52,7 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
 
     private let unitLabels: [UILabel] = ["hour", "min", "sec"].map { title in
         let label = UILabel()
-        label.text = title
+        label.text = NSLocalizedString(title, comment: "")
         label.textColor = .white
         return label
     }
@@ -71,7 +71,7 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
 
         //picker.datePickerMode = UIDatePickerModeCountDownTimer;
 
-        self.title = "Set Time"
+        self.title = NSLocalizedString("Set Time", comment: "")
         self.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self,
                 action: #selector(onCancel))
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self,

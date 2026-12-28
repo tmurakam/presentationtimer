@@ -4,6 +4,10 @@
 "Pause" = "Pause";
 "Reset" = "Reset";
 
+"Set Time" = "Set Time";
+"hour" = "hour";
+"min" = "min";
+"sec" = "sec";
 "Use as presentation end time" = "Use as presentation end time";
 
 "Info" = "Info";

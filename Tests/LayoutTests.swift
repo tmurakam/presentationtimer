@@ -26,7 +26,8 @@ final class LayoutTests: XCTestCase {
             UITraitCollection(verticalSizeClass: vertical)
         ]), forChild: vc)
         vc.view.autoresizingMask = []
-        vc.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        // テストを実行する端末のステータスバーなどの余白を受けないよう、画面の上端から離して置く
+        vc.view.frame = CGRect(x: 0, y: 200, width: width, height: height)
         parent.view.addSubview(vc.view)
         vc.didMove(toParent: parent)
         vc.view.layoutIfNeeded()
@@ -129,7 +130,7 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual((0..<3).map { picker.selectedRow(inComponent: $0) }, [1, 20, 30], message)
 
         for (i, title) in ["hour", "min", "sec"].enumerated() {
-            let units = picker.subviews.compactMap { $0 as? UILabel }.filter { $0.text == title }
+            let units = picker.subviews.compactMap { $0 as? UILabel }.filter { $0.text == NSLocalizedString(title, comment: "") }
             XCTAssertEqual(units.count, 1, message)
             let unit = try XCTUnwrap(units.first)
             let row = picker.selectedRow(inComponent: i)
@@ -188,6 +189,7 @@ final class LayoutTests: XCTestCase {
             let vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
             vc.additionalSafeAreaInsets = insets
             try show(vc, width, height, horizontal, vertical)
+            XCTAssertEqual(vc.view.safeAreaInsets.top, insets.top, name)
             let label = try XCTUnwrap(vc.timeLabel)
 
             let digits = label.convert(try XCTUnwrap(drawnRect(of: label)), to: vc.view)
