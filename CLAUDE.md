@@ -3,6 +3,13 @@
 プレゼンタイマ for iOS。UIKit + XIB の小さな Swift アプリ (iPhone / iPad、日本語・英語)。
 Android 版は別リポジトリ (presentationtimer-android)。
 
+## コンセプト
+
+時刻をできるだけ大きく表示する。学会などでかなり遠くから見るため、数字は画面の横幅いっぱいにしている。
+
+- ほかの部品のために数字を縮めない。場所が足りないときは、ほかの部品を縮めるか隠す (例: 低いウィンドウではベル一覧を隠す)。
+- ボタンなどは、数字に重ねず、数字より目立たせない。
+
 ## ビルド
 
 Xcode プロジェクトを直接使う。依存は Swift Package Manager の Firebase (Analytics, Crashlytics) のみ。
