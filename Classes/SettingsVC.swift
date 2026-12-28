@@ -3,7 +3,7 @@ import UIKit
 /// 設定画面
 class SettingsVC: UITableViewController {
     private enum Section: Int, CaseIterable {
-        case sets, display, info
+        case display, sets, info
     }
 
     private let timer: TimerModel
