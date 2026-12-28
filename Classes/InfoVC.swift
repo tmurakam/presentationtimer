@@ -33,10 +33,8 @@
 
 import UIKit
 
-class InfoVC : UIViewController {
-    @IBOutlet weak var mNameLabel: UILabel?
-    @IBOutlet weak var mVersionLabel: UILabel?
-
+/// 情報画面
+class InfoVC : UITableViewController {
     required init?(coder: NSCoder) {
         super.init(coder: coder)
     }
@@ -45,26 +43,93 @@ class InfoVC : UIViewController {
         super.init(nibName: "InfoView", bundle: nil)
     }
 
-    // Implement viewDidLoad to do additional setup after loading the view.
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.title = NSLocalizedString("Info", comment: "");
+        self.title = NSLocalizedString("Info", comment: "")
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(doneAction))
-
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"]
-        mVersionLabel?.text = "Version \(version ?? "?")"
-    }
-
-    override func didReceiveMemoryWarning() {
-        super.didReceiveMemoryWarning()
     }
 
     @objc func doneAction() {
         self.navigationController?.dismiss(animated: true, completion: nil)
     }
 
-    @IBAction func webButtonTapped() {
-        let url = URL(string: NSLocalizedString("HelpURL", comment: "web help url"))
-        UIApplication.shared.open(url!, completionHandler: nil)
+    private func openSupportSite() {
+        guard let url = URL(string: NSLocalizedString("HelpURL", comment: "web help url")) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    // MARK: UITableViewDataSource
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 1
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+
+        var content = cell.defaultContentConfiguration()
+        content.text = NSLocalizedString("Support site", comment: "")
+        content.image = UIImage(systemName: "questionmark.circle")
+        cell.contentConfiguration = content
+
+        // アプリの外 (ブラウザ) で開くことを示す
+        let external = UIImageView(image: UIImage(systemName: "arrow.up.right"))
+        external.tintColor = .tertiaryLabel
+        cell.accessoryView = external
+        cell.accessibilityTraits = .link
+        return cell
+    }
+
+    // MARK: UITableViewDelegate
+
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        openSupportSite()
+    }
+
+    /// アイコン、アプリ名、バージョン
+    override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+
+        let icon = UIImageView(image: UIImage(named: "bell80"))
+        let name = makeLabel(NSLocalizedString("Presentation Timer", comment: ""), style: .title2, color: .label)
+        let versionLabel = makeLabel(String(format: NSLocalizedString("Version %@", comment: ""), version),
+                style: .subheadline, color: .secondaryLabel)
+
+        let stack = UIStackView(arrangedSubviews: [icon, name, versionLabel])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 4
+        stack.setCustomSpacing(12, after: icon)
+        return wrap(stack, top: 16, bottom: 24)
+    }
+
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        return wrap(makeLabel("Copyright © 2008-2026, Takuya Murakami", style: .footnote, color: .secondaryLabel),
+                top: 24, bottom: 16)
+    }
+
+    private func makeLabel(_ text: String, style: UIFont.TextStyle, color: UIColor) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.font = .preferredFont(forTextStyle: style)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = color
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        return label
+    }
+
+    private func wrap(_ content: UIView, top: CGFloat, bottom: CGFloat) -> UIView {
+        let view = UIView()
+        content.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(content)
+        NSLayoutConstraint.activate([
+            content.topAnchor.constraint(equalTo: view.topAnchor, constant: top),
+            content.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottom),
+            content.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
+        return view
     }
 }
