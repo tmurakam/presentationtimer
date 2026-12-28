@@ -180,6 +180,7 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         let vc = TimePickerViewController()
         vc.delegate = self
         vc.seconds = sec
+        vc.isCountdownTarget = (mEditingItem == mTimer.countDownTarget)
 
         let nv = UINavigationController(rootViewController: vc)
         nv.modalPresentationStyle = .formSheet
@@ -260,6 +261,7 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
     func timePickerViewSetCountdownTarget() {
         mTimer.countDownTarget = mEditingItem
         mTimer.saveDefaults()
+        updateTimeLabel()
     }
 
     // MARK: Suspend support
