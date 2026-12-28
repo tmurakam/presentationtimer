@@ -17,6 +17,8 @@
                 <outlet property="resetButton" destination="23" id="59"/>
                 <outlet property="startStopButton" destination="22" id="58"/>
                 <outlet property="timeLabel" destination="8" id="54"/>
+                <outlet property="timeLabelHeight" destination="6O8-00-jpv" id="Tl1-Ou-Hgt"/>
+                <outlet property="timeLabelTop" destination="0AH-dI-xhe" id="Tl2-Ou-Top"/>
                 <outlet property="view" destination="6" id="53"/>
             </connections>
         </placeholder>
@@ -28,11 +30,7 @@
                 <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" text="00:00" textAlignment="center" lineBreakMode="clip" minimumFontSize="50" translatesAutoresizingMaskIntoConstraints="NO" id="8">
                     <rect key="frame" x="44" y="-16" width="756" height="360"/>
                     <constraints>
-                        <constraint firstAttribute="height" priority="800" constant="360" id="6O8-00-jpv">
-                            <variation key="heightClass=compact-widthClass=compact" constant="360"/>
-                            <variation key="heightClass=compact-widthClass=regular" constant="360"/>
-                            <variation key="heightClass=regular-widthClass=regular" constant="600"/>
-                        </constraint>
+                        <constraint firstAttribute="height" constant="360" id="6O8-00-jpv"/>
                     </constraints>
                     <fontDescription key="fontDescription" name="Helvetica" family="Helvetica" pointSize="550"/>
                     <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -182,9 +180,7 @@
             <viewLayoutGuide key="safeArea" id="ceB-rn-cWs"/>
             <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
             <constraints>
-                <constraint firstItem="8" firstAttribute="top" secondItem="ceB-rn-cWs" secondAttribute="top" constant="-16" id="0AH-dI-xhe">
-                    <variation key="heightClass=regular-widthClass=regular" constant="-40"/>
-                </constraint>
+                <constraint firstItem="8" firstAttribute="top" secondItem="ceB-rn-cWs" secondAttribute="top" constant="-16" id="0AH-dI-xhe"/>
                 <constraint firstItem="22" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ceB-rn-cWs" secondAttribute="leading" constant="5" id="Bt1-Ld-Min"/>
                 <constraint firstItem="25" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="23" secondAttribute="trailing" constant="-100" id="Bt2-Tr-Inf">
                     <variation key="heightClass=compact" constant="8"/>
@@ -207,7 +203,6 @@
                 <constraint firstItem="21" firstAttribute="width" secondItem="22" secondAttribute="width" id="T9l-Kc-Kv6"/>
                 <constraint firstItem="21" firstAttribute="centerY" secondItem="22" secondAttribute="centerY" id="XWo-le-D0e"/>
                 <constraint firstItem="ceB-rn-cWs" firstAttribute="trailing" secondItem="8" secondAttribute="trailing" id="cZH-Yi-sSJ"/>
-                <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="8" secondAttribute="bottom" id="cwi-kw-dam"/>
                 <constraint firstItem="bZG-52-tVT" firstAttribute="centerX" secondItem="6" secondAttribute="centerX" id="drJ-QM-gVM"/>
                 <constraint firstItem="21" firstAttribute="centerX" secondItem="6" secondAttribute="centerX" id="iOs-tf-VUu"/>
                 <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" secondItem="21" secondAttribute="bottom" constant="38" id="kbg-Xa-1Va">

@@ -174,6 +174,82 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    /// 数字が横幅いっぱいに表示され、ボタンに重ならないこと (実際に描画して測る)
+    func testDigitsFillTheWidth() throws {
+        let landscape = UIEdgeInsets(top: 0, left: 62, bottom: 20, right: 62)
+        let cases: [(CGFloat, CGFloat, UIUserInterfaceSizeClass, UIUserInterfaceSizeClass, UIEdgeInsets)] = [
+            (402, 874, .compact, .regular, .zero), (320, 568, .compact, .regular, .zero),
+            (874, 402, .compact, .compact, landscape), (956, 440, .regular, .compact, landscape),
+            (667, 375, .compact, .compact, .zero), (568, 320, .compact, .compact, .zero),
+            (820, 1180, .regular, .regular, .zero), (1180, 820, .regular, .regular, .zero),
+            (1376, 1032, .regular, .regular, .zero)]
+        for (width, height, horizontal, vertical, insets) in cases {
+            let name = "digits-\(Int(width))x\(Int(height))"
+            let vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
+            vc.additionalSafeAreaInsets = insets
+            try show(vc, width, height, horizontal, vertical)
+            let label = try XCTUnwrap(vc.timeLabel)
+
+            let digits = label.convert(try XCTUnwrap(drawnRect(of: label)), to: vc.view)
+            XCTAssertGreaterThan(digits.width, label.bounds.width * 0.95, name)
+
+            // "00:00" の中央の列にはコロンだけがある
+            let colon = try XCTUnwrap(drawnRect(of: label, column: Int(label.bounds.midX)))
+            let all = try XCTUnwrap(drawnRect(of: label))
+            XCTAssertLessThan(colon.height, all.height * 0.9, name)
+            XCTAssertEqual(colon.midY, all.midY, accuracy: 2, name)
+            XCTAssertGreaterThanOrEqual(digits.minY, 0, name)
+            XCTAssertLessThanOrEqual(digits.maxY, try XCTUnwrap(vc.bellButton).frame.minY, name)
+            attach(vc.view, name)
+        }
+    }
+
+    /// 1 時間を超えて桁が増えても、数字が横幅に収まること
+    func testDigitsFitAfterOneHour() throws {
+        for (width, height, vertical) in [(402, 874, .regular), (667, 375, .compact)] as [(CGFloat, CGFloat, UIUserInterfaceSizeClass)] {
+            let name = "hour-\(Int(width))x\(Int(height))"
+            var now: TimeInterval = 0
+            let vc = PresentationTimerViewController(nibName: "PresentationTimerViewController", bundle: nil)
+            vc.mTimer = TimerModel(clock: { now })
+            (0..<NUM_BELLS).forEach { vc.mTimer.setBellTime(9 * 3600, index: $0) } // 白いまま測る
+            try show(vc, width, height, .compact, vertical)
+
+            vc.mTimer.startTimer()
+            now = 3600 + 5 * 60 + 38
+            vc.mTimer.stopTimer()
+            vc.updateTimeLabel()
+            vc.view.layoutIfNeeded()
+
+            let label = try XCTUnwrap(vc.timeLabel)
+            XCTAssertEqual(label.text, "1:05:38")
+            let digits = label.convert(try XCTUnwrap(drawnRect(of: label)), to: vc.view)
+            XCTAssertGreaterThan(digits.width, width * 0.93, name)
+            XCTAssertGreaterThan(digits.minX, 0, name)
+            XCTAssertLessThan(digits.maxX, width, name)
+            attach(vc.view, name)
+        }
+    }
+
+    /// ビューの中 (column を指定した場合はその列だけ) で明るく描かれている範囲
+    private func drawnRect(of view: UIView, column: Int? = nil) throws -> CGRect? {
+        let width = Int(view.bounds.width), height = Int(view.bounds.height)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                    bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                    bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            context.translateBy(x: 0, y: CGFloat(height))
+            context.scaleBy(x: 1, y: -1)
+            view.layer.render(in: context)
+            return true
+        }
+        XCTAssertTrue(drawn)
+        let bright = pixels.indices.filter { pixels[$0] > 128 && (column == nil || $0 % width == column) }
+        guard let minX = bright.map({ $0 % width }).min(), let maxX = bright.map({ $0 % width }).max(),
+              let first = bright.first, let last = bright.last else { return nil }
+        return CGRect(x: minX, y: first / width, width: maxX - minX + 1, height: last / width - first / width + 1)
+    }
+
     private func checkMainButtons(_ vc: PresentationTimerViewController, _ name: String) throws {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
         vc.view.layoutIfNeeded()
@@ -188,10 +264,9 @@ final class LayoutTests: XCTestCase {
         // 情報ボタンと時刻の数字に重ならないこと
         let info = try XCTUnwrap(vc.view.subviews.first { $0 is UIButton && !($0 is CustomButton) })
         XCTAssertFalse(info.frame.intersects(try XCTUnwrap(vc.resetButton).frame), name)
-        let label = try XCTUnwrap(vc.timeLabel), font = try XCTUnwrap(label.font), top = try XCTUnwrap(vc.bellButton).frame.minY
-        let textWidth = (try XCTUnwrap(label.text) as NSString).size(withAttributes: [.font: font]).width
-        let digitsBottom = label.frame.midY + font.capHeight * min(1, label.bounds.width / textWidth) / 2
-        XCTAssertLessThanOrEqual(digitsBottom, top, name)
+        let label = try XCTUnwrap(vc.timeLabel)
+        let digits = label.convert(try XCTUnwrap(drawnRect(of: label)), to: vc.view)
+        XCTAssertLessThanOrEqual(digits.maxY, try XCTUnwrap(vc.bellButton).frame.minY, name)
         attach(vc.view, name)
     }
 
