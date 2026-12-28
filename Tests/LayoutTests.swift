@@ -91,6 +91,37 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    /// ベルの時刻に 0 秒を設定できないこと
+    func testPickerDoesNotAllowZero() throws {
+        final class Delegate: TimePickerViewDelegate {
+            var seconds: [Int] = []
+            func timePickerViewSetTime(_ seconds: Int) { self.seconds.append(seconds) }
+            func timePickerViewSetCountdownTarget() {}
+        }
+        let delegate = Delegate()
+        let vc = TimePickerViewController()
+        vc.delegate = delegate
+        vc.seconds = 60
+        try show(vc, 402, 600, .compact, .regular)
+        let picker = try XCTUnwrap(vc.mPickerView)
+
+        // 止まる前に完了を押した場合
+        picker.selectRow(0, inComponent: 1, animated: false)
+        vc.onDone()
+
+        // 0:00:00 で止まった場合
+        vc.pickerView(picker, didSelectRow: 0, inComponent: 1)
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+        XCTAssertEqual((0..<3).map { picker.selectedRow(inComponent: $0) }, [0, 0, 1])
+
+        // 0 秒以外はそのまま
+        picker.selectRow(2, inComponent: 1, animated: false)
+        picker.selectRow(0, inComponent: 2, animated: false)
+        vc.pickerView(picker, didSelectRow: 0, inComponent: 2)
+        vc.onDone()
+        XCTAssertEqual(delegate.seconds, [1, 120])
+    }
+
     private func checkUnits(_ vc: TimePickerViewController, _ message: String) throws {
         let picker = try XCTUnwrap(vc.mPickerView)
         XCTAssertEqual((0..<3).map { picker.selectedRow(inComponent: $0) }, [1, 20, 30], message)

@@ -176,6 +176,20 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
         return columnView;
     }
 
+    func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+        // 0 秒は設定できないので、1 秒に戻す
+        if (selectedSeconds == 0) {
+            pickerView.selectRow(1, inComponent: 2, animated: true)
+        }
+    }
+
+    /// ピッカーで選択中の時間(秒)
+    private var selectedSeconds: Int {
+        guard let picker = mPickerView else { return 0 }
+        return picker.selectedRow(inComponent: 0) * 3600 + picker.selectedRow(inComponent: 1) * 60
+                + picker.selectedRow(inComponent: 2)
+    }
+
     /*
     func pickerView(_ pickerView: UIPickerView, attributedTitleForRow row: Int, forComponent component: Int) -> NSAttributedString? {
         switch (component) {
@@ -192,11 +206,8 @@ class TimePickerViewController: UIViewController, UIPickerViewDataSource, UIPick
     */
 
     @IBAction func onDone() {
-        let hour = mPickerView!.selectedRow(inComponent: 0)
-        let min = mPickerView!.selectedRow(inComponent: 1)
-        let sec = mPickerView!.selectedRow(inComponent: 2)
-
-        self.seconds = hour * 3600 + min * 60 + sec
+        // ピッカーが止まる前に完了を押した場合も、0 秒にはしない
+        self.seconds = max(1, selectedSeconds)
         delegate?.timePickerViewSetTime(self.seconds)
         if (isCountdownTarget) {
             delegate?.timePickerViewSetCountdownTarget()
