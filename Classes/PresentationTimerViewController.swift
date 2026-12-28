@@ -68,13 +68,10 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
         mTimer.delegate = self;
 
         updateStartStopButton()
-        resetButton?.setTitle(NSLocalizedString("Reset", comment: ""), systemImage: "arrow.counterclockwise")
+        resetButton?.setTitle(NSLocalizedString("Reset", comment: ""), systemImage: "arrow.counterclockwise",
+                color: UIColor(red: 0.45, green: 0.74, blue: 1.0, alpha: 1.0))
 
-        // ベルの写真 (40pt) は、カプセルの中に余白ができる大きさに縮める
-        if let bell = UIImage(named: "bell40"), let image = bell.cgImage {
-            let scaled = UIImage(cgImage: image, scale: CGFloat(image.height) / 34, orientation: bell.imageOrientation)
-            bellButton?.setImage(scaled.withRenderingMode(.alwaysOriginal), for: .normal)
-        }
+        bellButton?.setImage(UIImage(named: "bell40")?.withRenderingMode(.alwaysOriginal), for: .normal)
 
         // timeLabel に対するタッチイベントを有効にする。
         // タッチイベントは touchesBegan で取る
@@ -133,9 +130,11 @@ class PresentationTimerViewController : UIViewController, TimePickerViewDelegate
     /// 動作中かどうかに合わせて、開始・一時停止ボタンとリセットボタンを更新する
     private func updateStartStopButton() {
         if (mTimer.timerRunning) {
-            startStopButton?.setTitle(NSLocalizedString("Pause", comment: ""), systemImage: "pause.fill")
+            startStopButton?.setTitle(NSLocalizedString("Pause", comment: ""), systemImage: "pause.fill",
+                    color: UIColor(red: 1.0, green: 0.65, blue: 0.15, alpha: 1.0))
         } else {
-            startStopButton?.setTitle(NSLocalizedString("Start", comment: ""), systemImage: "play.fill")
+            startStopButton?.setTitle(NSLocalizedString("Start", comment: ""), systemImage: "play.fill",
+                    color: UIColor(red: 0.30, green: 0.87, blue: 0.42, alpha: 1.0))
         }
         resetButton?.isEnabled = !mTimer.timerRunning
     }
