@@ -38,6 +38,7 @@ xcodebuild -project PresentationTimer.xcodeproj -scheme PresentationTimer \
 
 ## 注意点
 
+- 最低バージョンは iOS 17.0。手元のシミュレータか実機で動作確認できる版より下げない (確認できない版に配ると、動かなかったときに直しても確かめられない)。リリース前に、最低バージョンのシミュレータでもテストと画面の確認をする。
 - UIScene ライフサイクルは必須 (iOS 27 SDK でビルドすると、未対応アプリは起動時に落ちる)。ライフサイクル処理は `AppDelegate` ではなく `SceneDelegate` に書く。
 - 経過時間は `TimerModel` が開始時刻との差で計算する (時計合わせの影響を受けず、スリープ中も進む `CLOCK_MONOTONIC_RAW` を使用。`CLOCK_MONOTONIC` は時計合わせの影響を受けうる)。`Timer` は表示更新とベル判定のきっかけにすぎないので、回数を数えて時間を計らない。
 - バックグラウンド中は `TimerModel` の定期処理を無視する。移行時に残りのベルを `AVAudioPlayer.play(atTime:)` で予約し、復帰時にまだ鳴っていない予約を取り消す。ここを変えたら、バックグラウンド中のベル、復帰後の経過時間、ベルの二重鳴りを確認する。
