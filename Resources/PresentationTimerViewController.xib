@@ -100,10 +100,10 @@
                 <constraint firstItem="21" firstAttribute="height" secondItem="22" secondAttribute="height" id="0s1-MW-aYh"/>
                 <constraint firstItem="23" firstAttribute="width" secondItem="21" secondAttribute="width" id="8IG-L3-eUL"/>
                 <constraint firstItem="8" firstAttribute="leading" secondItem="ceB-rn-cWs" secondAttribute="leading" id="CK5-3H-D6s"/>
-                <constraint firstAttribute="trailing" secondItem="25" secondAttribute="trailing" constant="3.5" id="IZ9-wC-Gmq"/>
+                <constraint firstAttribute="trailing" secondItem="25" secondAttribute="trailing" constant="16" id="IZ9-wC-Gmq"/>
                 <constraint firstItem="23" firstAttribute="centerY" secondItem="21" secondAttribute="centerY" id="JEL-iq-NBR"/>
                 <constraint firstItem="23" firstAttribute="height" secondItem="21" secondAttribute="height" id="MsO-mY-iiJ"/>
-                <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" secondItem="25" secondAttribute="bottom" constant="7.5" id="SGM-mN-MuM"/>
+                <constraint firstItem="ceB-rn-cWs" firstAttribute="bottom" secondItem="25" secondAttribute="bottom" constant="14" id="SGM-mN-MuM"/>
                 <constraint firstItem="21" firstAttribute="leading" secondItem="22" secondAttribute="trailing" constant="8" id="SyA-DH-vPt">
                     <variation key="heightClass=compact" constant="24"/>
                     <variation key="widthClass=regular" constant="48"/>
