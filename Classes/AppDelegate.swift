@@ -37,8 +37,10 @@ import Firebase
 @UIApplicationMain
 class AppDelegate : UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Firebase
+        // 開発中やテストの起動が、利用状況とクラッシュの集計に混ざらないようにする。
+#if !DEBUG && !targetEnvironment(simulator)
         FirebaseApp.configure()
+#endif
 
         return true
     }
